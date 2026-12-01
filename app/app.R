@@ -17,7 +17,7 @@ per_pup_cst_by_grade <- read_csv("data/per_pup_cst_by_grade.csv")
 teach_exp_by_grade <- read_csv("data/teach_exp_by_grade.csv")
 teach_adv_degree_by_grade <- read_csv("data/teach_adv_degree_by_grade.csv")
 
-high_school_town_geom <- readRDS("data/high_school_towns_geom.rds")
+high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 
@@ -362,12 +362,12 @@ server <- function(input, output) {
   output$fig_2 <- renderPlot({
     
     ### getting wanted data from HS dataset
-    high_school_town_geom <- high_school_town_geom %>% 
-                             rename(Average = all_of(hs_metrics_choices[[input$hs_metric]]) )
+    metric_geom <- high_school_town_geom %>% 
+                   rename(Average = all_of(hs_metrics_choices[[input$hs_metric]]) )
     
     
     ### base plot
-    plot <- ggplot(high_school_town_geom) +
+    plot <- ggplot(metric_geom) +
       geom_sf(aes(fill = Average)) +
       theme_void() +
       theme(plot.title = element_text(size = 20),
@@ -378,7 +378,7 @@ server <- function(input, output) {
                       size = 4, fontface = "bold",
                       box.padding = 0.025) +
       scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                           midpoint = median(metric_geom$Average, na.rm = TRUE))
+                           midpoint = mean(metric_geom$Average, na.rm = TRUE))
     
     
     plot
