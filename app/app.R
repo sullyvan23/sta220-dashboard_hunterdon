@@ -50,24 +50,31 @@ ui <- fluidPage(
   titlePanel("Hunterdon Towns Children Metrics"),
   p("For: Parents or prospective-parents of children ages K-12"),
   p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
-
-  ### inputs, need the uiOutput part to get the dynamically created kids inputs
-  ### having them lineup horizontally, 4 wide, 12 wide screen
-  fluidRow(
-    column(4,
-           selectInput(inputId = "metric", label = "Metric:", choices = names(metrics_choices))),
-    column(4,
-           selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8)),
-    column(4,
-           selectInput(inputId = "label_town", label = "Label Towns?", choices = c("Yes", "No"))),
-  ),
   
+  ### choose metric
+  selectInput(inputId = "metric", label = "Metric:", choices = names(metrics_choices)),
+  
+  h3("Individual Metrics by Town"),
+  ### 75% of browser height
+  plotOutput(outputId = "fig_0", height = "75vh"),
+  p(HTML("<br>
+          This figure colors every town in Hunterdon County from red (bad) to green (good) based on
+          the the average of the chosen metrics for the schools a child would attend living in that
+          town. <br>
+          NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
+                average of both schools.<br>
+                Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
+                provided use average of all four schools")),
+  
+  
+  ### inputs, need the uiOutput part to get the dynamically created kids inputs
+  ### having them lineup horizontally, in a row
+  selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8),
   fluidRow(
     uiOutput("dynamic_kids_inputs")
   ),
   
-  
-  h3("Figure 1. Individual Metrics by Town and Grade"),
+  h3("Individual Metrics by Town, # of Kids, and Grade"),
   ### 75% of browser height
   plotOutput(outputId = "fig_1", height = "75vh"),
   p(HTML("<br>
@@ -79,9 +86,6 @@ ui <- fluidPage(
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided are an average of all four schools")),
 
-  h3("Figure 2. "),
-  plotOutput(outputId = "fig_2"),
-  p(""),
 
   h3("What this dashboard cannot tell you"),
   p("This data is limited to school data (and potentially more like crime and safety). This data
@@ -94,6 +98,106 @@ ui <- fluidPage(
 # The Server (how the figures are made) ----------------------------------------------------------
 
 server <- function(input, output) {
+  
+  ### simple plot
+  output$fig_0 <- renderPlot({
+    
+    ### getting dataset to use
+    selected_data <- metrics_choices[[input$metric]]
+    
+    ### just to make sure key matches
+    selected_data$GEOID <- as.character(selected_data$GEOID)
+    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
+    
+    
+    ### getting average 
+    selected_data$Average <- rowMeans(selected_data %>% select(kindergarten:twelfth),
+                                      na.rm = TRUE)
+    
+    ### joining to geom dataset
+    metric_geom <- hunterdon_towns_geom %>%
+      left_join(selected_data %>% select(GEOID, Average),
+                join_by(GEOID))
+    
+    ### base plot
+    plot <- ggplot(metric_geom) +
+      geom_sf(aes(fill = Average)) +
+      theme_void() +
+      theme(plot.title = element_text(size = 20),
+            plot.subtitle = element_text(size = 14),
+            plot.caption = element_text(size = 12)) +
+      geom_text_repel(aes(geometry = geometry, label = NAME),
+                      seed = 111, stat = "sf_coordinates",
+                      size = 4, fontface = "bold",
+                      box.padding = 0.025)
+    
+    
+    ### changing if red->green or green->red
+    if(input$metric %in% c("Incidents", "Student-Teacher Ratio")) {
+      plot <- plot +
+        scale_fill_gradient2(low = "green", mid = "white", high = "red",
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+    } else {
+      plot <- plot +
+        scale_fill_gradient2(low = "red", mid = "white", high = "green",
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+    }
+    
+    
+    ### adding needed titles, subtitles, and captions based on metric
+    if(input$metric == "Incidents") {
+      plot <- plot +
+        labs(title = "2024-25 Incidents Reported Per 100 Students",
+             subtitle = "Incidents of Violence, Weapons, Vandalism, Substances, or Bullying",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "ELA Testing Performance") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Meeting Federal ELA Proficiency Standards",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
+                        NOTE: No data available for Patrick McGaheran School (K-2nd for 
+                              Clinton Twp). Average taken removing NAs.")
+      
+    } else if(input$metric == "Math Testing Performance") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Meeting Federal Math Proficiency Standards",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
+                        NOTE: No data available for Patrick McGaheran School (K-2nd for 
+                              Clinton Twp). Average taken removing NAs.")
+      
+    } else if(input$metric == "Student-Teacher Ratio") {
+      plot <- plot +
+        labs(title = "2024-25 Students Per 1 Teacher",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Per Pupil Expenditures") {
+      plot <- plot +
+        labs(title = "2024-25 School Expenditures (in $) Per Student",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Avg Teacher Experience") {
+      plot <- plot +
+        labs(title = "2024-25 Average Years of Experience for Teachers",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Teacher Advanced Degree %") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Teachers with a Masters or Better Degree",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } 
+    
+    
+    plot
+    
+  })
+  
   
   ### creates n kids inputs, depending on previous # of kids input
   output$dynamic_kids_inputs <- renderUI({
@@ -166,17 +270,11 @@ server <- function(input, output) {
             theme_void() +
             theme(plot.title = element_text(size = 20),
                   plot.subtitle = element_text(size = 14),
-                  plot.caption = element_text(size = 12))
-    
-    
-    ### putting town labels if wanted
-    if(input$label_town == "Yes") {
-      plot <- plot +
-        geom_text_repel(aes(geometry = geometry, label = NAME),
-                        seed = 111, stat = "sf_coordinates",
-                        size = 4, fontface = "bold",
-                        box.padding = 0.025)
-    }
+                  plot.caption = element_text(size = 12)) +
+            geom_text_repel(aes(geometry = geometry, label = NAME),
+                            seed = 111, stat = "sf_coordinates",
+                            size = 4, fontface = "bold",
+                            box.padding = 0.025)
     
     
     ### changing if red->green or green->red
@@ -243,13 +341,6 @@ server <- function(input, output) {
     
     plot
     
-  })
-
-  
-  output$fig_2 <- renderPlot({
-
-    
-
   })
 
 }
