@@ -86,5 +86,49 @@ hunterdon_teacher_edu_24_25 <- hunterdon_teacher_edu_24_25 %>%
                                      degree = bachelors + masters + doctoral,
                                      advanced_degree = masters + doctoral)
 
+### graduation rate for high schools
+hunterdon_graduation_24_25 <- hunterdon_graduation_24_25 %>%
+                              select(countycode:four_year_graduationratefederal_school) %>%
+                              mutate(four_year_graduationratestate_school =
+                                       as.numeric(gsub("%", "", 
+                                                       four_year_graduationratestate_school)),
+                                     four_year_graduationratefederal_school =
+                                       as.numeric(gsub("%", "", 
+                                                       four_year_graduationratefederal_school)))
+
+### grad ready rate for high schools
+hunterdon_grad_ready_24_25 <- hunterdon_grad_ready_24_25 %>%
+                              select(countycode:mathgraduationreadypct_school) %>%
+                              mutate(elagraduationreadypct_school =
+                                       as.numeric(gsub("%", "", 
+                                                       elagraduationreadypct_school)),
+                                     mathgraduationreadypct_school =
+                                       as.numeric(gsub("%", "", 
+                                                       mathgraduationreadypct_school)))
+
+### sat scores by high school
+hunterdon_sat_24_25 <- hunterdon_sat_24_25 %>%
+                       select(countycode:averagescore_school) %>%
+                       pivot_wider(names_from = subject,
+                                   values_from = averagescore_school) %>%
+                       rename(math = Math,
+                              read_write = 'Reading and Writing') %>%
+                       mutate(math = as.numeric(math),
+                              read_write = as.numeric(read_write),
+                              total = math + read_write) %>%
+                       filter(!is.na(total))
+
+
+hunterdon_hs_numbers_24_25 <- hunterdon_graduation_24_25 %>%
+                              left_join(hunterdon_grad_ready_24_25 %>% 
+                                          select(schoolname, 
+                                                 elagraduationreadypct_school,
+                                                 mathgraduationreadypct_school), 
+                                        join_by(schoolname)) %>%
+                              left_join(hunterdon_sat_24_25 %>% 
+                                          select(schoolname, math, read_write, total), 
+                                        join_by(schoolname)) %>%
+                              filter(districtname != "Hunterdon County Vocational School District")
+
 
   

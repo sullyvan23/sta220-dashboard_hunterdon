@@ -12,9 +12,11 @@ hunterdon_ela_performance_24_25 <- read_csv("data/hunterdon_ela_performance_24_2
 hunterdon_math_performance_24_25 <- read_csv("data/hunterdon_math_performance_24_25.csv") %>%
                                     filter(schoolyear == "2024-25")
 hunterdon_graduation_24_25 <- read_csv("data/hunterdon_graduation_24_25.csv") %>%
-                              filter(schoolyear == "2024-25")
+                              filter(schoolyear == "2024-25",
+                                     studentgroup == "All Students")
 hunterdon_grad_ready_24_25 <- read_csv("data/hunterdon_grad_ready_24_25.csv") %>%
-                              filter(schoolyear == "2024-25")
+                              filter(schoolyear == "2024-25",
+                                     studentgroup == "All Students")
 hunterdon_hib_24_25 <- read_csv("data/school_hib_24_25.csv") %>%
                     filter(countyname == "Hunterdon",
                            schoolyear == "2024-25")
@@ -25,7 +27,8 @@ hunterdon_ratios_24_25 <- read_csv("data/school_ratios_24_25.csv") %>%
                         filter(countyname == "Hunterdon")
 hunterdon_sat_24_25 <- read_csv("data/school_sat_24_25.csv") %>%
                     filter(countyname == "Hunterdon",
-                           schoolyear == "2024-25")
+                           schoolyear == "2024-25",
+                           test == "SAT")
 ### had a lot of NAs at bottom
 hunterdon_teacher_edu_24_25 <- read_csv("data/hunterdon_teacher_edu_24_25.csv") %>%
                                filter(!is.na(schoolcode))

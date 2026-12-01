@@ -56,6 +56,8 @@ write.csv(st_ratio_by_grade, "app/data/st_ratio_by_grade.csv", row.names = FALSE
 write.csv(per_pup_cst_by_grade, "app/data/per_pup_cst_by_grade.csv", row.names = FALSE)
 write.csv(teach_exp_by_grade, "app/data/teach_exp_by_grade.csv", row.names = FALSE)
 write.csv(teach_adv_degree_by_grade, "app/data/teach_adv_degree_by_grade.csv", row.names = FALSE)
+write.csv(hunterdon_hs_numbers_24_25, "app/data/hunterdon_hs_numbers_24_25.csv", row.names = FALSE)
+write.csv(town_schools_by_grade, "app/data/town_schools_by_grade.csv", row.names = FALSE)
 
 saveRDS(hunterdon_towns_geom, "app/data/hunterdon_towns_geom.rds")
 

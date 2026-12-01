@@ -28,6 +28,13 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Avg Teacher Experience" = teach_exp_by_grade,
                 "Teacher Advanced Degree %" = teach_adv_degree_by_grade)
 
+hs_metrics_choices <- list("Graduation Rate" = four_year_graduationratefederal_school,
+                          "Math Graduation Readiness" = mathgraduationreadypct_school,
+                          "ELA Graduation Readiness" = elagraduationreadypct_school,
+                          "Math SAT" = math,
+                          "Reading & Writing SAT" = read_write,
+                          "Total SAT" = total)
+
 grades_choices <- c("K or Younger" = 0, 
             "1st" = 1, 
             "2nd" = 2, 
@@ -85,7 +92,13 @@ ui <- fluidPage(
                 an average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided are an average of all four schools")),
-
+  
+  
+  ### choose high school metric
+  selectInput(inputId = "hs_metric", label = "HS Metric:", choices = names(hs_metrics_choices)),
+  ### 75% of browser height
+  plotOutput(outputId = "fig_2", height = "75vh"),
+  
 
   h3("What this dashboard cannot tell you"),
   p("This data is limited to school data (and potentially more like crime and safety). This data
@@ -340,6 +353,14 @@ server <- function(input, output) {
     
     
     plot
+    
+  })
+  
+  
+  ### high school metrics
+  output$fig_2 <- renderPlot({
+    
+    hunterdon_hs_numbers_24_25
     
   })
 
