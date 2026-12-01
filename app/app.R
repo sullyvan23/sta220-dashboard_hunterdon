@@ -17,6 +17,7 @@ per_pup_cst_by_grade <- read_csv("data/per_pup_cst_by_grade.csv")
 teach_exp_by_grade <- read_csv("data/teach_exp_by_grade.csv")
 teach_adv_degree_by_grade <- read_csv("data/teach_adv_degree_by_grade.csv")
 
+high_school_town_geom <- readRDS("data/high_school_towns_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 
@@ -28,12 +29,12 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Avg Teacher Experience" = teach_exp_by_grade,
                 "Teacher Advanced Degree %" = teach_adv_degree_by_grade)
 
-hs_metrics_choices <- list("Graduation Rate" = four_year_graduationratefederal_school,
-                          "Math Graduation Readiness" = mathgraduationreadypct_school,
-                          "ELA Graduation Readiness" = elagraduationreadypct_school,
-                          "Math SAT" = math,
-                          "Reading & Writing SAT" = read_write,
-                          "Total SAT" = total)
+hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
+                          "Math Graduation Readiness" = 'mathgraduationreadypct_school',
+                          "ELA Graduation Readiness" = 'elagraduationreadypct_school',
+                          "Math SAT" = 'math',
+                          "Reading & Writing SAT" = 'read_write',
+                          "Total SAT" = 'total')
 
 grades_choices <- c("K or Younger" = 0, 
             "1st" = 1, 
@@ -360,7 +361,27 @@ server <- function(input, output) {
   ### high school metrics
   output$fig_2 <- renderPlot({
     
-    hunterdon_hs_numbers_24_25
+    ### getting wanted data from HS dataset
+    high_school_town_geom <- high_school_town_geom %>% 
+                             rename(Average = all_of(hs_metrics_choices[[input$hs_metric]]) )
+    
+    
+    ### base plot
+    plot <- ggplot(high_school_town_geom) +
+      geom_sf(aes(fill = Average)) +
+      theme_void() +
+      theme(plot.title = element_text(size = 20),
+            plot.subtitle = element_text(size = 14),
+            plot.caption = element_text(size = 12)) +
+      geom_text_repel(aes(geometry = geometry, label = NAME),
+                      seed = 111, stat = "sf_coordinates",
+                      size = 4, fontface = "bold",
+                      box.padding = 0.025) +
+      scale_fill_gradient2(low = "red", mid = "white", high = "green",
+                           midpoint = median(metric_geom$Average, na.rm = TRUE))
+    
+    
+    plot
     
   })
 

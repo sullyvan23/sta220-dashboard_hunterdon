@@ -1,8 +1,7 @@
 
-### removing weird character in a lot of the names, nd making GEOID character
+### removing weird character in a lot of the names, and making GEOID character
 town_schools_by_grade <- town_schools_by_grade %>% 
-              mutate(across(kindergarten:twelfth, ~ gsub("\u00A0", " ", .x)))
-
+              mutate(across(kindergarten:twelfth, ~ gsub(intToUtf8(160), " ", .x)))
 
 
 ### function to get variable by grade for each town
@@ -48,6 +47,21 @@ per_pup_cst_by_grade <- by_grade_join(hunterdon_school_expenditures_24_25, total
 teach_exp_by_grade <- by_grade_join(hunterdon_teacher_exp_24_25, teacheravgyearsexp_school)
 teach_adv_degree_by_grade <- by_grade_join(hunterdon_teacher_edu_24_25, advanced_degree)
 
+################################################################################################################
+
+### getting only high school data
+town_high_school <- town_schools_by_grade %>% 
+                    select(GEOID, twelfth) %>%
+                    rename(schoolname = twelfth) %>%
+                    left_join(hunterdon_hs_numbers_24_25 %>%
+                                select(schoolname,
+                                       four_year_graduationratestate_school:total_SAT),
+                              join_by(schoolname))
+
+high_school_town_geom <- hunterdon_towns_geom %>%
+                         left_join(town_high_school, join_by(GEOID))
+
+################################################################################################################
 
 write.csv(incidents_by_grade, "app/data/incidents_by_grade.csv", row.names = FALSE)
 write.csv(ela_perf_by_grade, "app/data/ela_perf_by_grade.csv", row.names = FALSE)
@@ -56,9 +70,8 @@ write.csv(st_ratio_by_grade, "app/data/st_ratio_by_grade.csv", row.names = FALSE
 write.csv(per_pup_cst_by_grade, "app/data/per_pup_cst_by_grade.csv", row.names = FALSE)
 write.csv(teach_exp_by_grade, "app/data/teach_exp_by_grade.csv", row.names = FALSE)
 write.csv(teach_adv_degree_by_grade, "app/data/teach_adv_degree_by_grade.csv", row.names = FALSE)
-write.csv(hunterdon_hs_numbers_24_25, "app/data/hunterdon_hs_numbers_24_25.csv", row.names = FALSE)
-write.csv(town_schools_by_grade, "app/data/town_schools_by_grade.csv", row.names = FALSE)
 
+saveRDS(high_school_town_geom, "app/data/high_school_town_geom.rds")
 saveRDS(hunterdon_towns_geom, "app/data/hunterdon_towns_geom.rds")
 
 ################################################################################################################

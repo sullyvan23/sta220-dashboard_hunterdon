@@ -111,14 +111,14 @@ hunterdon_sat_24_25 <- hunterdon_sat_24_25 %>%
                        select(countycode:averagescore_school) %>%
                        pivot_wider(names_from = subject,
                                    values_from = averagescore_school) %>%
-                       rename(math = Math,
-                              read_write = 'Reading and Writing') %>%
-                       mutate(math = as.numeric(math),
-                              read_write = as.numeric(read_write),
-                              total = math + read_write) %>%
-                       filter(!is.na(total))
+                       rename(math_SAT = Math,
+                              read_write_SAT = 'Reading and Writing') %>%
+                       mutate(math_SAT = as.numeric(math_SAT),
+                              read_write_SAT = as.numeric(read_write_SAT),
+                              total_SAT = math_SAT + read_write_SAT) %>%
+                       filter(!is.na(total_SAT))
 
-
+### getting all HS metrics into one dataset
 hunterdon_hs_numbers_24_25 <- hunterdon_graduation_24_25 %>%
                               left_join(hunterdon_grad_ready_24_25 %>% 
                                           select(schoolname, 
@@ -126,9 +126,10 @@ hunterdon_hs_numbers_24_25 <- hunterdon_graduation_24_25 %>%
                                                  mathgraduationreadypct_school), 
                                         join_by(schoolname)) %>%
                               left_join(hunterdon_sat_24_25 %>% 
-                                          select(schoolname, math, read_write, total), 
+                                          select(schoolname, math_SAT, read_write_SAT, total_SAT), 
                                         join_by(schoolname)) %>%
-                              filter(districtname != "Hunterdon County Vocational School District")
+                              filter(districtname != "Hunterdon County Vocational School District") %>%
+                              mutate(schoolname = gsub(" District", "", schoolname))
 
 
   
