@@ -32,9 +32,9 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
                           "ELA Graduation Readiness" = 'elagraduationreadypct_school',
-                          "Math SAT" = 'math',
-                          "Reading & Writing SAT" = 'read_write',
-                          "Total SAT" = 'total')
+                          "Math SAT" = 'math_SAT',
+                          "Reading & Writing SAT" = 'read_write_SAT',
+                          "Total SAT" = 'total_SAT')
 
 grades_choices <- c("K or Younger" = 0, 
             "1st" = 1, 
@@ -62,7 +62,7 @@ ui <- fluidPage(
   ### choose metric
   selectInput(inputId = "metric", label = "Metric:", choices = names(metrics_choices)),
   
-  h3("Individual Metrics by Town"),
+  h3("Metrics by Town"),
   ### 75% of browser height
   plotOutput(outputId = "fig_0", height = "75vh"),
   p(HTML("<br>
@@ -82,7 +82,7 @@ ui <- fluidPage(
     uiOutput("dynamic_kids_inputs")
   ),
   
-  h3("Individual Metrics by Town, # of Kids, and Grade"),
+  h3("Metrics by Town, # of Kids, and Grade"),
   ### 75% of browser height
   plotOutput(outputId = "fig_1", height = "75vh"),
   p(HTML("<br>
@@ -97,8 +97,13 @@ ui <- fluidPage(
   
   ### choose high school metric
   selectInput(inputId = "hs_metric", label = "HS Metric:", choices = names(hs_metrics_choices)),
+  
+  h3("High School Metrics"),
   ### 75% of browser height
   plotOutput(outputId = "fig_2", height = "75vh"),
+  p(HTML("<br>
+          This figure colors every town in Hunterdon County from red (bad) to green (good) based on
+          the chosen metric and the public high school a student from that town would attend.")),
   
 
   h3("What this dashboard cannot tell you"),
@@ -124,7 +129,7 @@ server <- function(input, output) {
     hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
     
     
-    ### getting average 
+    ### getting average
     selected_data$Average <- rowMeans(selected_data %>% select(kindergarten:twelfth),
                                       na.rm = TRUE)
     
@@ -379,6 +384,46 @@ server <- function(input, output) {
                       box.padding = 0.025) +
       scale_fill_gradient2(low = "red", mid = "white", high = "green",
                            midpoint = mean(metric_geom$Average, na.rm = TRUE))
+    
+    
+    ### adding needed titles, subtitles, and captions based on metric
+    if(input$hs_metric == "Graduation Rate") {
+      plot <- plot +
+        labs(title = "2024-25 Four-Year Graduation Rates",
+             subtitle = "According to Federal Standards for Graduation",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$hs_metric == "Math Graduation Readiness") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Ready to Graduate Based on Math Performance",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports).")
+      
+    } else if(input$hs_metric == "ELA Graduation Readiness") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Ready to Graduate Based on ELA Performance",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$hs_metric == "Math SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on Math Section of the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$hs_metric == "Reading & Writing SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on Reading & Writing Section of the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$hs_metric == "Total SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } 
     
     
     plot

@@ -51,7 +51,7 @@ teach_adv_degree_by_grade <- by_grade_join(hunterdon_teacher_edu_24_25, advanced
 
 ### getting only high school data
 town_high_school <- town_schools_by_grade %>% 
-                    select(GEOID, twelfth) %>%
+                    distinct(GEOID, twelfth) %>%
                     rename(schoolname = twelfth) %>%
                     left_join(hunterdon_hs_numbers_24_25 %>%
                                 select(schoolname,
