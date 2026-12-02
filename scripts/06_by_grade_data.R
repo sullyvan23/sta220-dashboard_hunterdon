@@ -98,3 +98,39 @@ ggplot(incidents_geom) +
 
 ################################################################################################################
 
+
+
+town_schools_by_grade_long <- town_schools_by_grade %>% 
+                              rename(K = kindergarten,
+                                     "1st" = first,
+                                     "2nd" = second,
+                                     "3rd" = third,
+                                     "4th" = fourth,
+                                     "5th" = fifth,
+                                     "6th" = sixth,
+                                     "7th" = seventh,
+                                     "8th" = eighth,
+                                     "9th" = ninth,
+                                     "10th" = tenth,
+                                     "11th" = eleventh,
+                                     "12th" = twelfth) %>%
+                              pivot_longer(cols = K:"12th",
+                                           names_to = "grade",
+                                           values_to = "schoolname") %>%
+                              mutate(grade = factor(grade, 
+                                                    levels = c("K", "1st", "2nd",
+                                                               "3rd", "4th", "5th",
+                                                               "6th", "7th", "8th",
+                                                               "9th", "10th", "11th",
+                                                               "12th")))
+                              
+
+ggplot(town_schools_by_grade_long %>% filter(NAME == "Alexandria"),
+       aes(x = 1, y = grade, fill = schoolname)) +
+  geom_tile(color = "white", linewidth = 1) +
+  geom_text(aes(label = schoolname),
+            angle = 0,
+            size = 3) + 
+  scale_y_discrete(limits = rev)
+
+
