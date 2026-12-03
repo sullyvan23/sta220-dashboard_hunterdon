@@ -23,6 +23,7 @@ high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 
+### lists for dropdowns
 metrics_choices <- list("Incidents" = incidents_by_grade,
                 "ELA Testing Performance" = ela_perf_by_grade,
                 "Math Testing Performance" = math_perf_by_grade,
@@ -31,7 +32,9 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Avg Teacher Experience" = teach_exp_by_grade,
                 "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
                 "School Size" = school_size_by_grade,
-                "Grade Size" = grade_size_by_grade)
+                "Grade Size" = grade_size_by_grade,
+                "Disability" = disability_by_grade,
+                "Speaking Non-English At Home" = non_english_by_grade)
 
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
@@ -70,7 +73,7 @@ ui <- fluidPage(
   ### 75% of browser height
   plotOutput(outputId = "fig_0", height = "75vh"),
   p(HTML("<br>
-          This figure colors every town in Hunterdon County from red (bad) to green (good) based on
+          This figure colors every town in Hunterdon County from red to green based on
           the the average of the chosen metrics for the schools a child would attend living in that
           town. <br>
           NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
@@ -90,7 +93,7 @@ ui <- fluidPage(
   ### 75% of browser height
   plotOutput(outputId = "fig_1", height = "75vh"),
   p(HTML("<br>
-          This figure colors every town in Hunterdon County from red (bad) to green (good) based on
+          This figure colors every town in Hunterdon County from red to green based on
           the chosen metric. Average is taken by grade, based on what schools they will go to in 
           each future grade in that town.<br>
           NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided are
@@ -106,7 +109,7 @@ ui <- fluidPage(
   ### 75% of browser height
   plotOutput(outputId = "fig_2", height = "75vh"),
   p(HTML("<br>
-          This figure colors every town in Hunterdon County from red (bad) to green (good) based on
+          This figure colors every town in Hunterdon County from red to green based on
           the chosen metric and the public high school a student from that town would attend.")),
   
 
@@ -227,7 +230,19 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } 
+    } else if(input$metric == "Disability") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students with a Disability",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Speaking Non-English At Home") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Speaking a Non-English Language at Home",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    }
     
     
     plot
@@ -382,6 +397,18 @@ server <- function(input, output) {
     } else if(input$metric == "Grade Size") {
       plot <- plot +
         labs(title = "2024-25 Average Per Grade Enrollment at Schools",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Disability") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students with a Disability",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Speaking Non-English At Home") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Speaking a Non-English Language at Home",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       

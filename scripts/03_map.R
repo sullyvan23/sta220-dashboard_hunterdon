@@ -8,7 +8,6 @@ if(!require("tigris")) {
 
 library(sf)
 library(tigris)
-library(tidyverse)
 
 ### https://www.rdocumentation.org/packages/tigris/versions/2.2.1
 
@@ -34,5 +33,5 @@ hunterdon_towns_geom <- hunterdon_towns_geom %>%
 
 ### plot check
 ggplot(hunterdon_towns_geom) +
-  geom_sf() +
-  geom_sf_text(aes(label = NAME), size = 2)
+    geom_sf() +
+    geom_sf_text(aes(label = NAME), size = 2)
