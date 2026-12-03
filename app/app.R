@@ -18,6 +18,8 @@ teach_exp_by_grade <- read_csv("data/teach_exp_by_grade.csv")
 teach_adv_degree_by_grade <- read_csv("data/teach_adv_degree_by_grade.csv")
 school_size_by_grade <- read_csv("data/school_size_by_grade.csv")
 grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
+disability_by_grade <- read_csv("data/disability_by_grade.csv")
+non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
 
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
@@ -62,7 +64,7 @@ grades_choices <- c("K or Younger" = 0,
 
 ui <- fluidPage(
 
-  titlePanel("Hunterdon Towns Children Metrics"),
+  titlePanel("Hunterdon Towns School Metrics"),
   p("For: Parents or prospective-parents of children ages K-12"),
   p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
   
