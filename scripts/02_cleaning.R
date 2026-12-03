@@ -78,6 +78,19 @@ hunterdon_school_expenditures_24_25 <- hunterdon_school_expenditures_24_25 %>%
                         filter(schoolname != "District-Central Office")
 
 
+### counting how many grades a school has
+hunterdon_enrollment_24_25$grades <- 
+    rowSums(hunterdon_enrollment_24_25 %>% select(gradekg:grade12) > 2, 
+            na.rm = TRUE)
+### getting average enrollment per grade
+hunterdon_enrollment_24_25$avg_grade_size <- 
+    rowSums((hunterdon_enrollment_24_25 %>% select(gradekg:grade12)) *
+            (hunterdon_enrollment_24_25 %>% select(gradekg:grade12) > 2), 
+            na.rm = TRUE) /
+    hunterdon_enrollment_24_25$grades
+    
+
+
 ### making teacher education actually numeric
 hunterdon_teacher_edu_24_25 <- hunterdon_teacher_edu_24_25 %>%
                                filter(`teachers/admins` == "Teachers") %>% 

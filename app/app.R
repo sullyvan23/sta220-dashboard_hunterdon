@@ -16,6 +16,8 @@ st_ratio_by_grade <- read_csv("data/st_ratio_by_grade.csv")
 per_pup_cst_by_grade <- read_csv("data/per_pup_cst_by_grade.csv")
 teach_exp_by_grade <- read_csv("data/teach_exp_by_grade.csv")
 teach_adv_degree_by_grade <- read_csv("data/teach_adv_degree_by_grade.csv")
+school_size_by_grade <- read_csv("data/school_size_by_grade.csv")
+grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
@@ -27,7 +29,9 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Student-Teacher Ratio" = st_ratio_by_grade,
                 "Per Pupil Expenditures" = per_pup_cst_by_grade,
                 "Avg Teacher Experience" = teach_exp_by_grade,
-                "Teacher Advanced Degree %" = teach_adv_degree_by_grade)
+                "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                "School Size" = school_size_by_grade,
+                "Grade Size" = grade_size_by_grade)
 
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
@@ -152,14 +156,15 @@ server <- function(input, output) {
     
     
     ### changing if red->green or green->red
-    if(input$metric %in% c("Incidents", "Student-Teacher Ratio")) {
+    if(input$metric %in% c("Incidents", "Student-Teacher Ratio",
+                           "School Size", "Grade Size")) {
       plot <- plot +
         scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
     } else {
       plot <- plot +
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
     }
     
     
@@ -207,6 +212,18 @@ server <- function(input, output) {
     } else if(input$metric == "Teacher Advanced Degree %") {
       plot <- plot +
         labs(title = "2024-25 Percent of Teachers with a Masters or Better Degree",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "School Size") {
+      plot <- plot +
+        labs(title = "2024-25 Average Total Enrollment at Schools",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Grade Size") {
+      plot <- plot +
+        labs(title = "2024-25 Average Per Grade Enrollment at Schools",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
@@ -297,14 +314,15 @@ server <- function(input, output) {
     
     
     ### changing if red->green or green->red
-    if(input$metric %in% c("Incidents", "Student-Teacher Ratio")) {
+    if(input$metric %in% c("Incidents", "Student-Teacher Ratio",
+                           "School Size", "Grade Size")) {
       plot <- plot +
           scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
     } else {
       plot <- plot +
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
     }
     
     
@@ -355,7 +373,19 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } 
+    } else if(input$metric == "School Size") {
+      plot <- plot +
+        labs(title = "2024-25 Average Total Enrollment at Schools",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Grade Size") {
+      plot <- plot +
+        labs(title = "2024-25 Average Per Grade Enrollment at Schools",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    }
     
     
     plot

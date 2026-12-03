@@ -38,14 +38,25 @@ by_grade_join <- function(data_joining, variable) {
 ################################################################################################################
 
 ### getting data for every grade in every town (school they go to)
-incidents_by_grade <- by_grade_join(hunterdon_incidents_24_25, incidentsper100students)
+incidents_by_grade <- by_grade_join(hunterdon_incidents_24_25, 
+                                    incidentsper100students)
 ### no Patrick McGaheran for ELA and math
-ela_perf_by_grade <- by_grade_join(hunterdon_ela_performance_24_25, federalproficiencyrate_school)
-math_perf_by_grade <- by_grade_join(hunterdon_math_performance_24_25, federalproficiencyrate_school)
-st_ratio_by_grade <- by_grade_join(hunterdon_stud_per_teach_24_25, stud_per_teach)
-per_pup_cst_by_grade <- by_grade_join(hunterdon_school_expenditures_24_25, total_per_pupcst)
-teach_exp_by_grade <- by_grade_join(hunterdon_teacher_exp_24_25, teacheravgyearsexp_school)
-teach_adv_degree_by_grade <- by_grade_join(hunterdon_teacher_edu_24_25, advanced_degree)
+ela_perf_by_grade <- by_grade_join(hunterdon_ela_performance_24_25, 
+                                   federalproficiencyrate_school)
+math_perf_by_grade <- by_grade_join(hunterdon_math_performance_24_25, 
+                                    federalproficiencyrate_school)
+st_ratio_by_grade <- by_grade_join(hunterdon_stud_per_teach_24_25, 
+                                   stud_per_teach)
+per_pup_cst_by_grade <- by_grade_join(hunterdon_school_expenditures_24_25, 
+                                      total_per_pupcst)
+teach_exp_by_grade <- by_grade_join(hunterdon_teacher_exp_24_25, 
+                                    teacheravgyearsexp_school)
+teach_adv_degree_by_grade <- by_grade_join(hunterdon_teacher_edu_24_25, 
+                                           advanced_degree)
+school_size_by_grade <- by_grade_join(hunterdon_enrollment_24_25, 
+                                      total)
+grade_size_by_grade <- by_grade_join(hunterdon_enrollment_24_25, 
+                                     avg_grade_size)
 
 ################################################################################################################
 
@@ -70,6 +81,8 @@ write.csv(st_ratio_by_grade, "app/data/st_ratio_by_grade.csv", row.names = FALSE
 write.csv(per_pup_cst_by_grade, "app/data/per_pup_cst_by_grade.csv", row.names = FALSE)
 write.csv(teach_exp_by_grade, "app/data/teach_exp_by_grade.csv", row.names = FALSE)
 write.csv(teach_adv_degree_by_grade, "app/data/teach_adv_degree_by_grade.csv", row.names = FALSE)
+write.csv(school_size_by_grade, "app/data/school_size_by_grade.csv", row.names = FALSE)
+write.csv(grade_size_by_grade, "app/data/grade_size_by_grade.csv", row.names = FALSE)
 
 saveRDS(high_school_town_geom, "app/data/high_school_town_geom.rds")
 saveRDS(hunterdon_towns_geom, "app/data/hunterdon_towns_geom.rds")
