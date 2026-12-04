@@ -11,7 +11,7 @@ https://www.nj.gov/education/spr/download/
 - Make all column names lower case and replace any spaces with underscores
 - Any data starting with "hunterdon" was filtered to only Hunterdon County schools manually for any large spreadsheets to limit file sizes in GitHub
 - Convert to .csv
-- * PUT DATASET NAMES *
+- PUT DATASET NAMES
 
 https://www.co.hunterdon.nj.us/DocumentCenter/View/16718/2025-Hunterdon-County-Manual
 - Went to page 34 to see what schools students from each Hunterdon town go to
@@ -22,7 +22,7 @@ https://www.nj.gov/education/spr/newlanding.shtml?county=19&district=2220&school
 - Click on the "download all school-level summaries by district" link
 - Made all column names lower case and replaced spaces with underscores
 - Filtered to only Hunterdon County schools to limit file sizes in GitHub
-- * PUT DATASET NAMES *
+- PUT DATASET NAMES
 
 
 https://www.nj.gov/education/budget/ufb/2627/index.shtml
