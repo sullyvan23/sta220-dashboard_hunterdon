@@ -3,6 +3,7 @@
 # Based on "Hello Shiny!" https://shiny.posit.co/r/gallery/start-simple/faithful/
 
 library(shiny)
+library(shinyWidgets)
 library(tidyverse)
 library(sf)
 library(ggrepel)
@@ -48,7 +49,7 @@ xy_metric_labels <- list("Incidents" = "Incidents Per 100 Students",
                         "School Size" = "Average School Total Enrollment",
                         "Grade Size" = "Average Grade Enrollment",
                         "Disability" = "% of Students w/ Disability",
-                        "Speaking Non-English At Home" = "% of STudents Speaking Non-English Language at Home")
+                        "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
 
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
@@ -80,6 +81,9 @@ ui <- fluidPage(
   p("For: Parents or prospective-parents of children ages K-12"),
   p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
   
+  setBackgroundImage(
+    src = "https://static9.depositphotos.com/1000111/1137/i/600/depositphotos_11371387-stock-photo-paper-texture.jpg"
+  ),
   
   
   h3("Metrics by Town"),
@@ -97,17 +101,6 @@ ui <- fluidPage(
                 average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided use average of all four schools")),
-  
-  
-  
-  h3("Town Metrics Scatter"),
-  
-  ### choose metric
-  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(metrics_choices)),
-  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(metrics_choices)),
-  
-  ### 75% of browser height
-  plotOutput(outputId = "fig_xy", height = "75vh"),
 
   
   
@@ -126,10 +119,24 @@ ui <- fluidPage(
           This figure colors every town in Hunterdon County from red to green based on
           the chosen metric. Average is taken by grade, based on what schools they will go to in 
           each future grade in that town.<br>
+          For example, if you input 1 kid, who is going into 8th grade, the metric average
+          will be taken as weighing the middle school 1/5 and the high school 4/5, as the child
+          will spend 1 year in middle school (8th grade), and 4 years in high school (9th-12th).<br>
           NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided are
                 an average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided are an average of all four schools")),
+  
+  
+  
+  h3("Town Metrics Scatter"),
+  
+  ### choose metric
+  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(metrics_choices)),
+  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(metrics_choices)),
+  
+  ### 75% of browser height
+  plotOutput(outputId = "fig_xy", height = "75vh"),
   
   
   
@@ -281,51 +288,7 @@ server <- function(input, output) {
     plot
     
   })
-  
 
-  
-  output$fig_xy <- renderPlot({
-    
-    ## getting dataset to use
-    x_data <- metrics_choices[[input$x_axis]]
-    y_data <- metrics_choices[[input$y_axis]]
-    
-    ### just to make sure key matches
-    x_data$GEOID <- as.character(x_data$GEOID)
-    y_data$GEOID <- as.character(y_data$GEOID)
-    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
-    
-    
-    ### getting averages
-    x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
-                                 na.rm = TRUE)
-    y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
-                                 na.rm = TRUE)
-    
-    
-    ### joining to geom dataset
-    metric_geom <- hunterdon_towns_geom %>%
-      left_join(x_data %>% select(GEOID, Average_x),
-                join_by(GEOID)) %>%
-      left_join(y_data %>% select(GEOID, Average_y),
-                join_by(GEOID))
-    
-    ### base plot
-    plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y)) +
-      geom_point() + 
-      geom_text_repel(aes(label = NAME),
-                         seed = 222,
-                         size = 4,
-                         fontface = "bold") +
-      labs(x = xy_metric_labels[[input$x_axis]],
-           y = xy_metric_labels[[input$y_axis]]) +
-      theme_minimal()
-    
-    
-    plot
-    
-  })
-  
   
   
   ### creates n kids inputs, depending on previous # of kids input
@@ -497,6 +460,57 @@ server <- function(input, output) {
     plot
     
   })
+  
+  
+  
+  output$fig_xy <- renderPlot({
+    
+    ## getting dataset to use
+    x_data <- metrics_choices[[input$x_axis]]
+    y_data <- metrics_choices[[input$y_axis]]
+    
+    ### just to make sure key matches
+    x_data$GEOID <- as.character(x_data$GEOID)
+    y_data$GEOID <- as.character(y_data$GEOID)
+    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
+    
+    
+    ### getting averages
+    x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
+                                 na.rm = TRUE)
+    y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
+                                 na.rm = TRUE)
+    
+    
+    ### joining to geom dataset
+    metric_geom <- hunterdon_towns_geom %>%
+      left_join(x_data %>% select(GEOID, Average_x),
+                join_by(GEOID)) %>%
+      left_join(y_data %>% select(GEOID, Average_y),
+                join_by(GEOID))
+    
+    ### base plot
+    plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y)) +
+      geom_point() + 
+      geom_text_repel(aes(label = NAME),
+                      seed = 222,
+                      size = 4,
+                      fontface = "bold") +
+      labs(title = paste0(input$x_axis, " vs. ", input$y_axis),
+           x = xy_metric_labels[[input$x_axis]],
+           y = xy_metric_labels[[input$y_axis]],
+           caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)") +
+      theme_minimal() +
+      theme(plot.title = element_text(size = 20),
+            axis.title = element_text(size = 14),
+            plot.subtitle = element_text(size = 14),
+            plot.caption = element_text(size = 12))
+    
+    
+    plot
+    
+  })
+  
   
   
   ### high school metrics
