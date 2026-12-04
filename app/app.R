@@ -81,9 +81,6 @@ ui <- fluidPage(
   p("For: Parents or prospective-parents of children ages K-12"),
   p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
   
-  setBackgroundImage(
-    src = "https://static9.depositphotos.com/1000111/1137/i/600/depositphotos_11371387-stock-photo-paper-texture.jpg"
-  ),
   
   
   h3("Metrics by Town"),
