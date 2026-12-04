@@ -38,6 +38,18 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Disability" = disability_by_grade,
                 "Speaking Non-English At Home" = non_english_by_grade)
 
+xy_metric_labels <- list("Incidents" = "Incidents Per 100 Students",
+                        "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
+                        "Math Testing Performance" = "% Students Meeting Federal Math Standards",
+                        "Student-Teacher Ratio" = "Students Per 1 Teacher",
+                        "Per Pupil Expenditures" = "Per Pupil Expenditures (in $)",
+                        "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
+                        "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
+                        "School Size" = "Average School Total Enrollment",
+                        "Grade Size" = "Average Grade Enrollment",
+                        "Disability" = "% of Students w/ Disability",
+                        "Speaking Non-English At Home" = "% of STudents Speaking Non-English Language at Home")
+
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
                           "ELA Graduation Readiness" = 'elagraduationreadypct_school',
@@ -68,10 +80,13 @@ ui <- fluidPage(
   p("For: Parents or prospective-parents of children ages K-12"),
   p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
   
-  ### choose metric
-  selectInput(inputId = "metric", label = "Metric:", choices = names(metrics_choices)),
+  
   
   h3("Metrics by Town"),
+  
+  ### choose metric
+  selectInput(inputId = "metric", label = "Metric:", choices = names(metrics_choices)),
+
   ### 75% of browser height
   plotOutput(outputId = "fig_0", height = "75vh"),
   p(HTML("<br>
@@ -84,6 +99,20 @@ ui <- fluidPage(
                 provided use average of all four schools")),
   
   
+  
+  h3("Town Metrics Scatter"),
+  
+  ### choose metric
+  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(metrics_choices)),
+  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(metrics_choices)),
+  
+  ### 75% of browser height
+  plotOutput(outputId = "fig_xy", height = "75vh"),
+
+  
+  
+  h3("Metrics by Town, # of Kids, and Grade"),
+  
   ### inputs, need the uiOutput part to get the dynamically created kids inputs
   ### having them lineup horizontally, in a row
   selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8),
@@ -91,7 +120,6 @@ ui <- fluidPage(
     uiOutput("dynamic_kids_inputs")
   ),
   
-  h3("Metrics by Town, # of Kids, and Grade"),
   ### 75% of browser height
   plotOutput(outputId = "fig_1", height = "75vh"),
   p(HTML("<br>
@@ -104,15 +132,18 @@ ui <- fluidPage(
                 provided are an average of all four schools")),
   
   
+  
+  h3("High School Metrics"),
+  
   ### choose high school metric
   selectInput(inputId = "hs_metric", label = "HS Metric:", choices = names(hs_metrics_choices)),
   
-  h3("High School Metrics"),
   ### 75% of browser height
   plotOutput(outputId = "fig_2", height = "75vh"),
   p(HTML("<br>
           This figure colors every town in Hunterdon County from red to green based on
           the chosen metric and the public high school a student from that town would attend.")),
+  
   
 
   h3("What this dashboard cannot tell you"),
@@ -251,6 +282,51 @@ server <- function(input, output) {
     
   })
   
+
+  
+  output$fig_xy <- renderPlot({
+    
+    ## getting dataset to use
+    x_data <- metrics_choices[[input$x_axis]]
+    y_data <- metrics_choices[[input$y_axis]]
+    
+    ### just to make sure key matches
+    x_data$GEOID <- as.character(x_data$GEOID)
+    y_data$GEOID <- as.character(y_data$GEOID)
+    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
+    
+    
+    ### getting averages
+    x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
+                                 na.rm = TRUE)
+    y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
+                                 na.rm = TRUE)
+    
+    
+    ### joining to geom dataset
+    metric_geom <- hunterdon_towns_geom %>%
+      left_join(x_data %>% select(GEOID, Average_x),
+                join_by(GEOID)) %>%
+      left_join(y_data %>% select(GEOID, Average_y),
+                join_by(GEOID))
+    
+    ### base plot
+    plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y)) +
+      geom_point() + 
+      geom_text_repel(aes(label = NAME),
+                         seed = 222,
+                         size = 4,
+                         fontface = "bold") +
+      labs(x = xy_metric_labels[[input$x_axis]],
+           y = xy_metric_labels[[input$y_axis]]) +
+      theme_minimal()
+    
+    
+    plot
+    
+  })
+  
+  
   
   ### creates n kids inputs, depending on previous # of kids input
   output$dynamic_kids_inputs <- renderUI({
@@ -258,20 +334,21 @@ server <- function(input, output) {
     ### apply from 1 to n kids
     lapply(
       1:input$kids, function(i) {
-      
-      column(4,
-        ### ask what grade kid n is going into
-        selectInput(inputId = paste0("kid_", i, "_grade"),
-                    label = paste0("Kid ", i, " Going Into Grade:"),
-                    choices = names(grades_choices))
-      )
-      
+        
+        column(4,
+               ### ask what grade kid n is going into
+               selectInput(inputId = paste0("kid_", i, "_grade"),
+                           label = paste0("Kid ", i, " Going Into Grade:"),
+                           choices = names(grades_choices))
+        )
+        
       }
     )
-      
+    
   })
   
-
+  
+  ### fig from kids grades weighted metrics
   output$fig_1 <- renderPlot({
     
     ### getting dataset to use
