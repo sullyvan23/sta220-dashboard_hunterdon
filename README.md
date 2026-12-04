@@ -9,7 +9,7 @@ https://www.nj.gov/education/spr/download/
 - Click "School" in the "Performance Reports Database - Excel" row of the table to download the workbook
 - Delete rows above column names of selected spreadsheets
 - Make all column names lower case and replace any spaces with underscores
-- Any data starting with "hunterdon" was filtered to only Hunterdon County schools manually for any large spreadsheets
+- Any data starting with "hunterdon" was filtered to only Hunterdon County schools manually for any large spreadsheets to limit file sizes in GitHub
 - Convert to .csv
 
 https://www.co.hunterdon.nj.us/DocumentCenter/View/16718/2025-Hunterdon-County-Manual
@@ -20,7 +20,7 @@ https://www.nj.gov/education/spr/newlanding.shtml?county=19&district=2220&school
 - Go down to "Per-Pupil Expenditures" on the left side menu
 - Click on the "download all school-level summaries by district" link
 - Made all column names lower case and replaced spaces with underscores
-- Filtered to only Hunterdon County schools to limit file size
+- Filtered to only Hunterdon County schools to limit file sizes in GitHub
 
 
 https://www.nj.gov/education/budget/ufb/2627/index.shtml
