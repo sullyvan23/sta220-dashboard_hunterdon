@@ -5,6 +5,7 @@ town_schools_by_grade <- town_schools_by_grade %>%
     mutate(across(kindergarten:twelfth, ~ gsub(intToUtf8(160), " ", .x)))
 
 town_schools_by_grade$GEOID <- as.character(town_schools_by_grade$GEOID)
+median_household_income$GEOID <- as.character(median_household_income$GEOID)
 
 ### issue with \n instead of space
 hunterdon_school_expenditures_24_25 <- hunterdon_school_expenditures_24_25 %>%

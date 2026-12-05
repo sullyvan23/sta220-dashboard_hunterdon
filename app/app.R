@@ -21,13 +21,15 @@ school_size_by_grade <- read_csv("data/school_size_by_grade.csv")
 grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 disability_by_grade <- read_csv("data/disability_by_grade.csv")
 non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
+median_household_income <- read_csv("data/median_household_income.csv")
 
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 
 ### lists for dropdowns
-metrics_choices <- list("Incidents" = incidents_by_grade,
+metrics_choices <- list("Household Income" = median_household_income,
+                "Incidents" = incidents_by_grade,
                 "ELA Testing Performance" = ela_perf_by_grade,
                 "Math Testing Performance" = math_perf_by_grade,
                 "Student-Teacher Ratio" = st_ratio_by_grade,
@@ -39,17 +41,19 @@ metrics_choices <- list("Incidents" = incidents_by_grade,
                 "Disability" = disability_by_grade,
                 "Speaking Non-English At Home" = non_english_by_grade)
 
-xy_metric_labels <- list("Incidents" = "Incidents Per 100 Students",
-                        "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
-                        "Math Testing Performance" = "% Students Meeting Federal Math Standards",
-                        "Student-Teacher Ratio" = "Students Per 1 Teacher",
-                        "Per Pupil Expenditures" = "Per Pupil Expenditures (in $)",
-                        "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
-                        "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
-                        "School Size" = "Average School Total Enrollment",
-                        "Grade Size" = "Average Grade Enrollment",
-                        "Disability" = "% of Students w/ Disability",
-                        "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
+xy_metric_labels <- list(
+  "Household Income" = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
+  "Incidents" = "Incidents Per 100 Students",
+  "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
+  "Math Testing Performance" = "% Students Meeting Federal Math Standards",
+  "Student-Teacher Ratio" = "Students Per 1 Teacher",
+  "Per Pupil Expenditures" = "Per Pupil Expenditures (in $)",
+  "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
+  "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
+  "School Size" = "Average School Total Enrollment",
+  "Grade Size" = "Average Grade Enrollment",
+  "Disability" = "% of Students w/ Disability",
+  "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
 
 hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
                           "Math Graduation Readiness" = 'mathgraduationreadypct_school',
@@ -165,6 +169,20 @@ server <- function(input, output) {
   ### simple plot
   output$fig_0 <- renderPlot({
     
+    
+  if(input$metric == "Household Income") {
+    
+    median_household_income$GEOID <- as.character(median_household_income$GEOID)
+    
+    ### joining to geom dataset
+    metric_geom <- hunterdon_towns_geom %>%
+      left_join(median_household_income %>% 
+                    mutate(Average = median_household_income) %>%
+                    select(GEOID, Average),
+                join_by(GEOID))
+    
+  } else {
+    
     ### getting dataset to use
     selected_data <- metrics_choices[[input$metric]]
     
@@ -181,6 +199,7 @@ server <- function(input, output) {
     metric_geom <- hunterdon_towns_geom %>%
       left_join(selected_data %>% select(GEOID, Average),
                 join_by(GEOID))
+  }
     
     ### base plot
     plot <- ggplot(metric_geom) +
@@ -200,11 +219,11 @@ server <- function(input, output) {
                            "School Size", "Grade Size")) {
       plot <- plot +
         scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
     } else {
       plot <- plot +
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
     }
     
     
@@ -278,6 +297,12 @@ server <- function(input, output) {
         labs(title = "2024-25 Percent of Students Speaking a Non-English Language at Home",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Household Income") {
+      plot <- plot +
+        labs(title = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
+             subtitle = "",
+             caption = "SOURCE: United States Census Bureau")
       
     }
     
@@ -372,11 +397,11 @@ server <- function(input, output) {
                            "School Size", "Grade Size")) {
       plot <- plot +
           scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
     } else {
       plot <- plot +
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = mean(metric_geom$Average, na.rm = TRUE))
+                             midpoint = median(metric_geom$Average, na.rm = TRUE))
     }
     
     
@@ -473,10 +498,19 @@ server <- function(input, output) {
     
     
     ### getting averages
-    x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
-                                 na.rm = TRUE)
-    y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
-                                 na.rm = TRUE)
+    if(input$x_axis == "Household Income") {
+      x_data <- x_data %>% rename(Average_x = median_household_income)
+    } else {
+      x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
+                                   na.rm = TRUE)
+    }
+    
+    if(input$y_axis == "Household Income") {
+      y_data <- y_data %>% rename(Average_y = median_household_income)
+    } else {
+      y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
+                                   na.rm = TRUE)
+    }
     
     
     ### joining to geom dataset
