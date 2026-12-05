@@ -51,7 +51,7 @@ xy_metric_labels <- list(
   "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
   "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
   "School Size" = "Average School Total Enrollment",
-  "Grade Size" = "Average Grade Enrollment",
+  "Grade Size" = "Average Grade Per School Enrollment",
   "Disability" = "% of Students w/ Disability",
   "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
 
@@ -282,7 +282,7 @@ server <- function(input, output) {
       
     } else if(input$metric == "Grade Size") {
       plot <- plot +
-        labs(title = "2024-25 Average Per Grade Enrollment at Schools",
+        labs(title = "2024-25 Average Per Grade Enrollment Per School",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
@@ -460,7 +460,7 @@ server <- function(input, output) {
       
     } else if(input$metric == "Grade Size") {
       plot <- plot +
-        labs(title = "2024-25 Average Per Grade Enrollment at Schools",
+        labs(title = "2024-25 Average Per Grade Enrollment Per Schools",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
