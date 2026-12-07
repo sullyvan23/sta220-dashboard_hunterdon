@@ -104,6 +104,7 @@ write.csv(grade_size_by_grade, "app/data/grade_size_by_grade.csv", row.names = F
 write.csv(disability_by_grade, "app/data/disability_by_grade.csv", row.names = FALSE)
 write.csv(non_english_by_grade, "app/data/non_english_by_grade.csv", row.names = FALSE)
 write.csv(median_household_income, "app/data/median_household_income.csv", row.names = FALSE)
+write.csv(median_house_value, "app/data/median_house_value.csv", row.names = FALSE)
 
 saveRDS(high_school_town_geom, "app/data/high_school_town_geom.rds")
 saveRDS(hunterdon_towns_geom, "app/data/hunterdon_towns_geom.rds")

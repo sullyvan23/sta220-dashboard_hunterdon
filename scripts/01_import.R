@@ -51,13 +51,6 @@ hunterdon_school_feeding <- read_csv("data/hunterdon_school_feeding.csv")
 town_schools_by_grade <- read_csv("data/town_schools_by_grade.csv")
 
 median_household_income <- read_csv("data/median_household_income.csv")
-
-
-hunterdon_hib_24_25 <- read_csv("data/school_hib_24_25.csv") %>%
-  filter(countyname == "Hunterdon",
-         schoolyear == "2024-25")
-
-hunterdon_ratios_24_25 <- read_csv("data/school_ratios_24_25.csv") %>%
-  filter(countyname == "Hunterdon")
+median_house_value <- read_csv("data/median_house_value.csv")
 
 

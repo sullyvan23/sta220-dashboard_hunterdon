@@ -22,6 +22,7 @@ grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 disability_by_grade <- read_csv("data/disability_by_grade.csv")
 non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
 median_household_income <- read_csv("data/median_household_income.csv")
+median_house_value <- read_csv("data/median_house_value.csv")
 
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
@@ -29,6 +30,7 @@ hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 ### lists for dropdowns
 metrics_choices <- list("Household Income" = median_household_income,
+                "Median House Value" = median_house_value,
                 "Incidents" = incidents_by_grade,
                 "ELA Testing Performance" = ela_perf_by_grade,
                 "Math Testing Performance" = math_perf_by_grade,
@@ -43,6 +45,7 @@ metrics_choices <- list("Household Income" = median_household_income,
 
 xy_metric_labels <- list(
   "Household Income" = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
+  "Median House Value" = "2020 Median Housing Unit Value (in $)",
   "Incidents" = "Incidents Per 100 Students",
   "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
   "Math Testing Performance" = "% Students Meeting Federal Math Standards",
@@ -170,14 +173,17 @@ server <- function(input, output) {
   output$fig_0 <- renderPlot({
     
     
-  if(input$metric == "Household Income") {
+  if(input$metric %in% c("Household Income", "Median House Value")) {
     
-    median_household_income$GEOID <- as.character(median_household_income$GEOID)
+    selected_data <- metrics_choices[[input$metric]]
+    
+    ### just to make sure key matches
+    selected_data$GEOID <- as.character(selected_data$GEOID)
     
     ### joining to geom dataset
     metric_geom <- hunterdon_towns_geom %>%
-      left_join(median_household_income %>% 
-                    mutate(Average = median_household_income) %>%
+      left_join(selected_data %>% 
+                    rename(Average = last_col()) %>%
                     select(GEOID, Average),
                 join_by(GEOID))
     
@@ -188,7 +194,6 @@ server <- function(input, output) {
     
     ### just to make sure key matches
     selected_data$GEOID <- as.character(selected_data$GEOID)
-    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
     
     
     ### getting average
@@ -301,6 +306,12 @@ server <- function(input, output) {
     } else if(input$metric == "Household Income") {
       plot <- plot +
         labs(title = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
+             subtitle = "",
+             caption = "SOURCE: United States Census Bureau")
+      
+    } else if(input$metric == "Median House Value") {
+      plot <- plot +
+        labs(title = "2020 Median House Value (in $)",
              subtitle = "",
              caption = "SOURCE: United States Census Bureau")
       
@@ -476,7 +487,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    }
+    } 
     
     
     plot
@@ -498,15 +509,15 @@ server <- function(input, output) {
     
     
     ### getting averages
-    if(input$x_axis == "Household Income") {
-      x_data <- x_data %>% rename(Average_x = median_household_income)
+    if(input$x_axis %in% c("Household Income", "Median House Value")) {
+      x_data <- x_data %>% rename(Average_x = last_col())
     } else {
       x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
                                    na.rm = TRUE)
     }
     
-    if(input$y_axis == "Household Income") {
-      y_data <- y_data %>% rename(Average_y = median_household_income)
+    if(input$y_axis %in% c("Household Income", "Median House Value")) {
+      y_data <- y_data %>% rename(Average_y = last_col())
     } else {
       y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
                                    na.rm = TRUE)
