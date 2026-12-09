@@ -7,6 +7,7 @@ library(shinyWidgets)
 library(tidyverse)
 library(sf)
 library(ggrepel)
+library(scales) # for label_comma
 
 # The Data ---------------------------------------------------------------------------------------
 
@@ -21,7 +22,6 @@ school_size_by_grade <- read_csv("data/school_size_by_grade.csv")
 grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 disability_by_grade <- read_csv("data/disability_by_grade.csv")
 non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
-median_household_income <- read_csv("data/median_household_income.csv")
 median_house_value <- read_csv("data/median_house_value.csv")
 
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
@@ -29,8 +29,7 @@ hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 
 
 ### lists for dropdowns
-metrics_choices <- list("Household Income" = median_household_income,
-                "Median House Value" = median_house_value,
+metrics_choices <- list("Median House Value" = median_house_value,
                 "Incidents" = incidents_by_grade,
                 "ELA Testing Performance" = ela_perf_by_grade,
                 "Math Testing Performance" = math_perf_by_grade,
@@ -39,12 +38,41 @@ metrics_choices <- list("Household Income" = median_household_income,
                 "Avg Teacher Experience" = teach_exp_by_grade,
                 "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
                 "School Size" = school_size_by_grade,
-                "Grade Size" = grade_size_by_grade,
-                "Disability" = disability_by_grade,
-                "Speaking Non-English At Home" = non_english_by_grade)
+                "Students w/ Disability" = disability_by_grade,
+                "Speaking Non-English At Home" = non_english_by_grade,
+                "(HS) Graduation Rate" = 'four_year_graduationratefederal_school',
+                "(HS) Math Graduation Readiness" = 'mathgraduationreadypct_school',
+                "(HS) ELA Graduation Readiness" = 'elagraduationreadypct_school',
+                "(HS) Math SAT" = 'math_SAT',
+                "(HS) Reading & Writing SAT" = 'read_write_SAT',
+                "(HS) Total SAT" = 'total_SAT')
+
+### lists for dropdowns
+metric_2_choices <- list("Incidents" = incidents_by_grade,
+                        "ELA Testing Performance" = ela_perf_by_grade,
+                        "Math Testing Performance" = math_perf_by_grade,
+                        "Student-Teacher Ratio" = st_ratio_by_grade,
+                        "Per Pupil Expenditures" = per_pup_cst_by_grade,
+                        "Avg Teacher Experience" = teach_exp_by_grade,
+                        "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                        "School Size" = school_size_by_grade,
+                        "Students w/ Disability" = disability_by_grade,
+                        "Speaking Non-English At Home" = non_english_by_grade)
+
+### lists for dropdowns
+xy_metrics_choices <- list("Median House Value" = median_house_value,
+                        "Incidents" = incidents_by_grade,
+                        "ELA Testing Performance" = ela_perf_by_grade,
+                        "Math Testing Performance" = math_perf_by_grade,
+                        "Student-Teacher Ratio" = st_ratio_by_grade,
+                        "Per Pupil Expenditures" = per_pup_cst_by_grade,
+                        "Avg Teacher Experience" = teach_exp_by_grade,
+                        "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                        "School Size" = school_size_by_grade,
+                        "Students w/ Disability" = disability_by_grade,
+                        "Speaking Non-English At Home" = non_english_by_grade)
 
 xy_metric_labels <- list(
-  "Household Income" = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
   "Median House Value" = "2020 Median Housing Unit Value (in $)",
   "Incidents" = "Incidents Per 100 Students",
   "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
@@ -54,16 +82,8 @@ xy_metric_labels <- list(
   "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
   "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
   "School Size" = "Average School Total Enrollment",
-  "Grade Size" = "Average Grade Per School Enrollment",
-  "Disability" = "% of Students w/ Disability",
+  "Students w/ Disability" = "% of Students w/ Disability",
   "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
-
-hs_metrics_choices <- list("Graduation Rate" = 'four_year_graduationratefederal_school',
-                          "Math Graduation Readiness" = 'mathgraduationreadypct_school',
-                          "ELA Graduation Readiness" = 'elagraduationreadypct_school',
-                          "Math SAT" = 'math_SAT',
-                          "Reading & Writing SAT" = 'read_write_SAT',
-                          "Total SAT" = 'total_SAT')
 
 grades_choices <- c("K or Younger" = 0, 
             "1st" = 1, 
@@ -110,6 +130,8 @@ ui <- fluidPage(
   
   h3("Metrics by Town, # of Kids, and Grade"),
   
+  ### choose metric
+  selectInput(inputId = "metric_2", label = "Metric:", choices = names(metric_2_choices)),
   ### inputs, need the uiOutput part to get the dynamically created kids inputs
   ### having them lineup horizontally, in a row
   selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8),
@@ -136,25 +158,13 @@ ui <- fluidPage(
   h3("Town Metrics Scatter"),
   
   ### choose metric
-  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(metrics_choices)),
-  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(metrics_choices)),
+  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(xy_metrics_choices)),
+  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(xy_metrics_choices)),
   
   ### 75% of browser height
   plotOutput(outputId = "fig_xy", height = "75vh"),
   
-  
-  
-  h3("High School Metrics"),
-  
-  ### choose high school metric
-  selectInput(inputId = "hs_metric", label = "HS Metric:", choices = names(hs_metrics_choices)),
-  
-  ### 75% of browser height
-  plotOutput(outputId = "fig_2", height = "75vh"),
-  p(HTML("<br>
-          This figure colors every town in Hunterdon County from red to green based on
-          the chosen metric and the public high school a student from that town would attend.")),
-  
+
   
 
   h3("What this dashboard cannot tell you"),
@@ -173,7 +183,7 @@ server <- function(input, output) {
   output$fig_0 <- renderPlot({
     
     
-  if(input$metric %in% c("Household Income", "Median House Value")) {
+  if(input$metric == "Median House Value") {
     
     selected_data <- metrics_choices[[input$metric]]
     
@@ -186,6 +196,14 @@ server <- function(input, output) {
                     rename(Average = last_col()) %>%
                     select(GEOID, Average),
                 join_by(GEOID))
+    
+  } else if(input$metric %in% c("(HS) Graduation Rate", "(HS) Math Graduation Readiness",
+                                "(HS) ELA Graduation Readiness", "(HS) Math SAT",
+                                "(HS) Reading & Writing SAT", "(HS) Total SAT")) {
+    
+    ### getting wanted data from HS dataset
+    metric_geom <- high_school_town_geom %>% 
+      rename(Average = all_of(metrics_choices[[input$metric]]) )
     
   } else {
     
@@ -219,16 +237,24 @@ server <- function(input, output) {
                       box.padding = 0.025)
     
     
-    ### changing if red->green or green->red
-    if(input$metric %in% c("Incidents", "Student-Teacher Ratio",
+    ### changing if red->green or green->red, also no scientific notation
+    if(input$metric %in% c("Median House Value", "Incidents", "Student-Teacher Ratio",
                            "School Size", "Grade Size")) {
-      plot <- plot +
+      plot <- plot + 
         scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE),
+                             labels = scales::label_comma(),
+                             guide = guide_colorbar(
+                               barheight = 10,
+                               barwidth = 2))
     } else {
-      plot <- plot +
+      plot <- plot + 
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE),
+                             labels = scales::label_comma(),
+                             guide = guide_colorbar(
+                               barheight = 10,
+                               barwidth = 2))
     }
     
     
@@ -291,7 +317,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Disability") {
+    } else if(input$metric == "Students w/ Disability") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students with a Disability",
              subtitle = "",
@@ -314,6 +340,42 @@ server <- function(input, output) {
         labs(title = "2020 Median House Value (in $)",
              subtitle = "",
              caption = "SOURCE: United States Census Bureau")
+      
+    } else if(input$metric == "(HS) Graduation Rate") {
+      plot <- plot +
+        labs(title = "2024-25 Four-Year Graduation Rates",
+             subtitle = "According to Federal Standards for Graduation",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "(HS) Math Graduation Readiness") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Ready to Graduate Based on Math Performance",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports).")
+      
+    } else if(input$metric == "(HS) ELA Graduation Readiness") {
+      plot <- plot +
+        labs(title = "2024-25 Percent of Students Ready to Graduate Based on ELA Performance",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "(HS) Math SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on Math Section of the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "(HS) Reading & Writing SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on Reading & Writing Section of the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "(HS) Total SAT") {
+      plot <- plot +
+        labs(title = "2024-25 Average Student Score on the SAT",
+             subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
     }
     
@@ -348,7 +410,7 @@ server <- function(input, output) {
   output$fig_1 <- renderPlot({
     
     ### getting dataset to use
-    selected_data <- metrics_choices[[input$metric]]
+    selected_data <- metric_2_choices[[input$metric_2]]
     
     ### just to make sure key matches
     selected_data$GEOID <- as.character(selected_data$GEOID)
@@ -403,27 +465,35 @@ server <- function(input, output) {
                             box.padding = 0.025)
     
     
-    ### changing if red->green or green->red
-    if(input$metric %in% c("Incidents", "Student-Teacher Ratio",
+    ### changing if red->green or green->red, also no scientific notation
+    if(input$metric_2 %in% c("Incidents", "Student-Teacher Ratio",
                            "School Size", "Grade Size")) {
-      plot <- plot +
+      plot <- plot + 
           scale_fill_gradient2(low = "green", mid = "white", high = "red",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                               midpoint = mean(metric_geom$Average, na.rm = TRUE),
+                               labels = scales::label_comma(),
+                               guide = guide_colorbar(
+                                 barheight = 10,
+                                 barwidth = 2))
     } else {
-      plot <- plot +
+      plot <- plot + 
         scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                             midpoint = median(metric_geom$Average, na.rm = TRUE))
+                             midpoint = mean(metric_geom$Average, na.rm = TRUE),
+                             labels = scales::label_comma(),
+                             guide = guide_colorbar(
+                               barheight = 10,
+                               barwidth = 2))
     }
     
     
     ### adding needed titles, subtitles, and captions based on metric
-    if(input$metric == "Incidents") {
+    if(input$metric_2 == "Incidents") {
       plot <- plot +
         labs(title = "2024-25 Incidents Reported Per 100 Students",
              subtitle = "Incidents of Violence, Weapons, Vandalism, Substances, or Bullying",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "ELA Testing Performance") {
+    } else if(input$metric_2 == "ELA Testing Performance") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students Meeting Federal ELA Proficiency Standards",
              subtitle = "",
@@ -431,7 +501,7 @@ server <- function(input, output) {
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
                               Clinton Twp). Average taken removing NAs.")
       
-    } else if(input$metric == "Math Testing Performance") {
+    } else if(input$metric_2 == "Math Testing Performance") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students Meeting Federal Math Proficiency Standards",
              subtitle = "",
@@ -439,55 +509,55 @@ server <- function(input, output) {
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
                               Clinton Twp). Average taken removing NAs.")
       
-    } else if(input$metric == "Student-Teacher Ratio") {
+    } else if(input$metric_2 == "Student-Teacher Ratio") {
       plot <- plot +
         labs(title = "2024-25 Students Per 1 Teacher",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Per Pupil Expenditures") {
+    } else if(input$metric_2 == "Per Pupil Expenditures") {
       plot <- plot +
         labs(title = "2024-25 School Expenditures (in $) Per Student",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Avg Teacher Experience") {
+    } else if(input$metric_2 == "Avg Teacher Experience") {
       plot <- plot +
         labs(title = "2024-25 Average Years of Experience for Teachers",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Teacher Advanced Degree %") {
+    } else if(input$metric_2 == "Teacher Advanced Degree %") {
       plot <- plot +
         labs(title = "2024-25 Percent of Teachers with a Masters or Better Degree",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "School Size") {
+    } else if(input$metric_2 == "School Size") {
       plot <- plot +
         labs(title = "2024-25 Average Total Enrollment at Schools",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Grade Size") {
+    } else if(input$metric_2 == "Grade Size") {
       plot <- plot +
         labs(title = "2024-25 Average Per Grade Enrollment Per Schools",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Disability") {
+    } else if(input$metric_2 == "Students w/ Disability") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students with a Disability",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Speaking Non-English At Home") {
+    } else if(input$metric_2 == "Speaking Non-English At Home") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students Speaking a Non-English Language at Home",
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } 
+    }
     
     
     plot
@@ -499,8 +569,8 @@ server <- function(input, output) {
   output$fig_xy <- renderPlot({
     
     ## getting dataset to use
-    x_data <- metrics_choices[[input$x_axis]]
-    y_data <- metrics_choices[[input$y_axis]]
+    x_data <- xy_metrics_choices[[input$x_axis]]
+    y_data <- xy_metrics_choices[[input$y_axis]]
     
     ### just to make sure key matches
     x_data$GEOID <- as.character(x_data$GEOID)
@@ -546,81 +616,15 @@ server <- function(input, output) {
       theme(plot.title = element_text(size = 20),
             axis.title = element_text(size = 14),
             plot.subtitle = element_text(size = 14),
-            plot.caption = element_text(size = 12))
-    
-    
-    plot
-    
-  })
-  
-  
-  
-  ### high school metrics
-  output$fig_2 <- renderPlot({
-    
-    ### getting wanted data from HS dataset
-    metric_geom <- high_school_town_geom %>% 
-                   rename(Average = all_of(hs_metrics_choices[[input$hs_metric]]) )
-    
-    
-    ### base plot
-    plot <- ggplot(metric_geom) +
-      geom_sf(aes(fill = Average)) +
-      theme_void() +
-      theme(plot.title = element_text(size = 20),
-            plot.subtitle = element_text(size = 14),
             plot.caption = element_text(size = 12)) +
-      geom_text_repel(aes(geometry = geometry, label = NAME),
-                      seed = 111, stat = "sf_coordinates",
-                      size = 4, fontface = "bold",
-                      box.padding = 0.025) +
-      scale_fill_gradient2(low = "red", mid = "white", high = "green",
-                           midpoint = mean(metric_geom$Average, na.rm = TRUE))
-    
-    
-    ### adding needed titles, subtitles, and captions based on metric
-    if(input$hs_metric == "Graduation Rate") {
-      plot <- plot +
-        labs(title = "2024-25 Four-Year Graduation Rates",
-             subtitle = "According to Federal Standards for Graduation",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$hs_metric == "Math Graduation Readiness") {
-      plot <- plot +
-        labs(title = "2024-25 Percent of Students Ready to Graduate Based on Math Performance",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports).")
-      
-    } else if(input$hs_metric == "ELA Graduation Readiness") {
-      plot <- plot +
-        labs(title = "2024-25 Percent of Students Ready to Graduate Based on ELA Performance",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$hs_metric == "Math SAT") {
-      plot <- plot +
-        labs(title = "2024-25 Average Student Score on Math Section of the SAT",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$hs_metric == "Reading & Writing SAT") {
-      plot <- plot +
-        labs(title = "2024-25 Average Student Score on Reading & Writing Section of the SAT",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$hs_metric == "Total SAT") {
-      plot <- plot +
-        labs(title = "2024-25 Average Student Score on the SAT",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } 
+      scale_x_continuous(labels = scales::label_comma()) +
+      scale_y_continuous(labels = scales::label_comma())
     
     
     plot
     
   })
+  
 
 }
 
