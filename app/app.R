@@ -105,8 +105,9 @@ grades_choices <- c("K or Younger" = 0,
 ui <- fluidPage(
 
   titlePanel("Hunterdon Towns School Metrics"),
-  p("For: Parents or prospective-parents of children ages K-12"),
-  p("The decision: Find the best towns in Hunterdon for your child to grow up in"),
+  p("For: Parents or prospective-parents of children ages K-12 thinking of moving to
+          Hunterdon County"),
+  p("The decision: Find the best towns in Hunterdon for your child to go to school in"),
   
   
   
@@ -121,26 +122,63 @@ ui <- fluidPage(
           This figure colors every town in Hunterdon County from red to green based on
           the the average of the chosen metrics for the schools a child would attend living in that
           town. <br>
-          NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
+          <b>NOTE</b>: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
                 average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided use average of all four schools")),
+  
+  
+  
+  h3("Town Metrics Scatter"),
+  
+  ### having x and y in one column, slider in next, width total for screen is 12
+  fluidRow(
+    column(
+      width = 4,
+      ### choose metric
+      selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(xy_metrics_choices)),
+      selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(xy_metrics_choices))
+    ),
+    column(
+      width = 4,
+      ### slider, min rounded down to nearest 50,000, max up to nearest 50,000
+      sliderInput("house_value_range",
+        "Median House Value Range:",
+        min = 50000 * floor(min(median_house_value$median_house_value, na.rm = TRUE) / 50000),
+        max = 50000 * ceiling(max(median_house_value$median_house_value, na.rm = TRUE) / 50000),
+        value = range(median_house_value$median_house_value, na.rm = TRUE))
+    )
+  ),
+  
+  ### 70% of browser height
+  plotOutput(outputId = "fig_xy", height = "70vh"),
+  p(HTML("This figure allows you to see towns across two metrics at once, finding 
+          tradeoffs and the best of both worlds")),
 
   
   
   h3("Metrics by Town, # of Kids, and Grade"),
   
-  ### choose metric
-  selectInput(inputId = "metric_2", label = "Metric:", choices = names(metric_2_choices)),
-  ### inputs, need the uiOutput part to get the dynamically created kids inputs
-  ### having them lineup horizontally, in a row
-  selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8),
+  ### having metric and # of kids on same line
+  fluidRow(
+    column(
+      width = 4,
+      ### choose metric
+      selectInput(inputId = "metric_2", label = "Metric:", choices = names(metric_2_choices)),
+    ),
+    column(
+      width = 4,
+      ### inputs, need the uiOutput part to get the dynamically created kids inputs
+      ### having them lineup horizontally, in a row
+      selectInput(inputId = "kids", label = "# of Kids:", choices = 1:8)
+    )
+  ),
   fluidRow(
     uiOutput("dynamic_kids_inputs")
   ),
   
-  ### 75% of browser height
-  plotOutput(outputId = "fig_1", height = "75vh"),
+  ### 70% of browser height
+  plotOutput(outputId = "fig_1", height = "70vh"),
   p(HTML("<br>
           This figure colors every town in Hunterdon County from red to green based on
           the chosen metric. Average is taken by grade, based on what schools they will go to in 
@@ -148,30 +186,39 @@ ui <- fluidPage(
           For example, if you input 1 kid, who is going into 8th grade, the metric average
           will be taken as weighing the middle school 1/5 and the high school 4/5, as the child
           will spend 1 year in middle school (8th grade), and 4 years in high school (9th-12th).<br>
-          NOTE: Readington has two different elementary schools for grades K-3rd. Numbers provided are
+          <b>NOTE</b>: Readington has two different elementary schools for grades K-3rd. Numbers provided are
                 an average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided are an average of all four schools")),
   
   
-  
-  h3("Town Metrics Scatter"),
-  
-  ### choose metric
-  selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(xy_metrics_choices)),
-  selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(xy_metrics_choices)),
-  
-  ### 75% of browser height
-  plotOutput(outputId = "fig_xy", height = "75vh"),
-  
-
-  
 
   h3("What this dashboard cannot tell you"),
-  p("This data is limited to school data (and potentially more like crime and safety). This data
-    should be used supplementary to other factors involved in deciding where to live such as 
-    cost of living, proximity to work, etc.")
-
+  p(HTML("These metrics can all be excellent proxies for information about schools,
+         but they are not perfect. <br>
+         All data is based on only the 2024-25 school year, school districts can have
+         a lucky or unlucky year in certain metrics. <br>
+         <b>Median House Value</b>: Can help give an idea of how expensive a town is to
+         live in, but obviously each town will have houses above and below median price. 
+         Rent prices may also vary. <br>
+         <b>Incidents</b>: Incidents can be a good proxy for safety, but reporting can be 
+         subpar at schools, especially when they want to look better in this regard. <br>
+         <b>Testing Performance</b>: Standardized testing is not always the best method for
+         determining how well students are learning. <br>
+         <b>Per Pupil Expenditures</b>: Expenditures can be lower for larger schools as they
+         can tend to be more efficient with less students. Also districts may have to
+         spend money in areas other than just education. <br>
+         <b>Avg Teacher Experience</b>: Can be a good proxy for how well teachers enjoy the 
+         school, but could also be weighed down with a growing district adding new
+         teachers. <br>
+         <b>Students w/ Disability</b>: Can imply the district has better systems in place for
+         students with disabilities, but that is not guaranteed. <br>
+         <b>Speaking Non-English At Home</b>: Similar with disability, can imply better community
+         and systems in place for those students, but is not guaranteed. <br>
+         <b>SAT</b>: Not all students take the SAT, numbers can be inflated in districts where
+         not all students are encouraged to do so, and only better students take it. 
+         <br>"))
+  
 )
 
 
@@ -383,6 +430,83 @@ server <- function(input, output) {
     plot
     
   })
+  
+  
+  
+  
+  output$fig_xy <- renderPlot({
+    
+    ## getting dataset to use
+    x_data <- xy_metrics_choices[[input$x_axis]]
+    y_data <- xy_metrics_choices[[input$y_axis]]
+    
+    ### just to make sure key matches
+    median_house_value$GEOID <- as.character(median_house_value$GEOID)
+    x_data$GEOID <- as.character(x_data$GEOID)
+    y_data$GEOID <- as.character(y_data$GEOID)
+    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
+    
+    
+    ### getting averages
+    if(input$x_axis == "Median House Value") {
+      x_data <- x_data %>% rename(Average_x = last_col())
+    } else {
+      x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
+                                   na.rm = TRUE)
+    }
+    
+    if(input$y_axis == "Median House Value") {
+      y_data <- y_data %>% rename(Average_y = last_col())
+    } else {
+      y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
+                                   na.rm = TRUE)
+    }
+    
+    
+    ### joining to geom dataset
+    metric_geom <- hunterdon_towns_geom %>%
+      left_join(median_house_value %>% select(GEOID, median_house_value),
+                join_by(GEOID)) %>%
+      left_join(x_data %>% select(GEOID, Average_x),
+                join_by(GEOID)) %>%
+      left_join(y_data %>% select(GEOID, Average_y),
+                join_by(GEOID))
+    
+    
+    ### color based on if within range or not
+    metric_geom <- metric_geom %>% 
+      mutate(in_range = (median_house_value >= input$house_value_range[1]) &
+               (median_house_value <= input$house_value_range[2]))
+    
+    
+    ### base plot
+    plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y,
+                                    color = in_range)) +
+      geom_point() + 
+      geom_text_repel(aes(label = NAME,
+                          color = in_range),
+                      seed = 222,
+                      size = 4,
+                      fontface = "bold") +
+      labs(title = paste0(input$x_axis, " vs. ", input$y_axis),
+           x = xy_metric_labels[[input$x_axis]],
+           y = xy_metric_labels[[input$y_axis]],
+           caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)") +
+      theme_minimal() +
+      theme(plot.title = element_text(size = 20),
+            axis.title = element_text(size = 14),
+            plot.subtitle = element_text(size = 14),
+            plot.caption = element_text(size = 12)) +
+      scale_x_continuous(labels = scales::label_comma()) +
+      scale_y_continuous(labels = scales::label_comma()) +
+      scale_color_manual(values = c("TRUE" = "black", "FALSE" = "grey90"),
+                         guide = "none")
+    
+    
+    plot
+    
+  })
+
 
   
   
@@ -563,67 +687,7 @@ server <- function(input, output) {
     plot
     
   })
-  
-  
-  
-  output$fig_xy <- renderPlot({
-    
-    ## getting dataset to use
-    x_data <- xy_metrics_choices[[input$x_axis]]
-    y_data <- xy_metrics_choices[[input$y_axis]]
-    
-    ### just to make sure key matches
-    x_data$GEOID <- as.character(x_data$GEOID)
-    y_data$GEOID <- as.character(y_data$GEOID)
-    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
-    
-    
-    ### getting averages
-    if(input$x_axis %in% c("Household Income", "Median House Value")) {
-      x_data <- x_data %>% rename(Average_x = last_col())
-    } else {
-      x_data$Average_x <- rowMeans(x_data %>% select(kindergarten:twelfth),
-                                   na.rm = TRUE)
-    }
-    
-    if(input$y_axis %in% c("Household Income", "Median House Value")) {
-      y_data <- y_data %>% rename(Average_y = last_col())
-    } else {
-      y_data$Average_y <- rowMeans(y_data %>% select(kindergarten:twelfth),
-                                   na.rm = TRUE)
-    }
-    
-    
-    ### joining to geom dataset
-    metric_geom <- hunterdon_towns_geom %>%
-      left_join(x_data %>% select(GEOID, Average_x),
-                join_by(GEOID)) %>%
-      left_join(y_data %>% select(GEOID, Average_y),
-                join_by(GEOID))
-    
-    ### base plot
-    plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y)) +
-      geom_point() + 
-      geom_text_repel(aes(label = NAME),
-                      seed = 222,
-                      size = 4,
-                      fontface = "bold") +
-      labs(title = paste0(input$x_axis, " vs. ", input$y_axis),
-           x = xy_metric_labels[[input$x_axis]],
-           y = xy_metric_labels[[input$y_axis]],
-           caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)") +
-      theme_minimal() +
-      theme(plot.title = element_text(size = 20),
-            axis.title = element_text(size = 14),
-            plot.subtitle = element_text(size = 14),
-            plot.caption = element_text(size = 12)) +
-      scale_x_continuous(labels = scales::label_comma()) +
-      scale_y_continuous(labels = scales::label_comma())
-    
-    
-    plot
-    
-  })
+
   
 
 }
