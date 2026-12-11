@@ -23,9 +23,8 @@ grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 disability_by_grade <- read_csv("data/disability_by_grade.csv")
 non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
 median_house_value <- read_csv("data/median_house_value.csv")
-
-high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
+high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
 
 
 ### lists for dropdowns
@@ -43,8 +42,6 @@ metrics_choices <- list("Median House Value" = median_house_value,
                 "(HS) Graduation Rate" = 'four_year_graduationratefederal_school',
                 "(HS) Math Graduation Readiness" = 'mathgraduationreadypct_school',
                 "(HS) ELA Graduation Readiness" = 'elagraduationreadypct_school',
-                "(HS) Math SAT" = 'math_SAT',
-                "(HS) Reading & Writing SAT" = 'read_write_SAT',
                 "(HS) Total SAT" = 'total_SAT')
 
 ### lists for dropdowns
@@ -136,8 +133,12 @@ ui <- fluidPage(
     column(
       width = 4,
       ### choose metric
-      selectInput(inputId = "x_axis", label = "X-Axis:", choices = names(xy_metrics_choices)),
-      selectInput(inputId = "y_axis", label = "Y-Axis:", choices = names(xy_metrics_choices))
+      selectInput(inputId = "x_axis", label = "X-Axis:", 
+                  choices = names(xy_metrics_choices),
+                  selected = "Incidents"),
+      selectInput(inputId = "y_axis", label = "Y-Axis:", 
+                  choices = names(xy_metrics_choices),
+                  selected = "ELA Testing Performance")
     ),
     column(
       width = 4,
@@ -153,7 +154,10 @@ ui <- fluidPage(
   ### 70% of browser height
   plotOutput(outputId = "fig_xy", height = "70vh"),
   p(HTML("This figure allows you to see towns across two metrics at once, finding 
-          tradeoffs and the best of both worlds")),
+          tradeoffs and the best of both worlds. Meanwhile, the slider allows you to
+          eliminate towns based on median house value, to only look at towns with
+          houses you believe will be in your price range. Note that median is just that,
+          and does not indicate there are aren't houses below that value is the town.")),
 
   
   
@@ -164,7 +168,8 @@ ui <- fluidPage(
     column(
       width = 4,
       ### choose metric
-      selectInput(inputId = "metric_2", label = "Metric:", choices = names(metric_2_choices)),
+      selectInput(inputId = "metric_2", label = "Metric:", 
+                  choices = names(metric_2_choices)),
     ),
     column(
       width = 4,
@@ -211,6 +216,8 @@ ui <- fluidPage(
          <b>Avg Teacher Experience</b>: Can be a good proxy for how well teachers enjoy the 
          school, but could also be weighed down with a growing district adding new
          teachers. <br>
+         <b>Teacher Advanced Degree %</b>: While this can be a proxy for better qualified
+         teachers, much more than degree goes into qualifications. <br>
          <b>Students w/ Disability</b>: Can imply the district has better systems in place for
          students with disabilities, but that is not guaranteed. <br>
          <b>Speaking Non-English At Home</b>: Similar with disability, can imply better community
