@@ -9,7 +9,7 @@ Note all files listed are in the data folder.
 
 **2024-25 School Performance Reports**  
 https://www.nj.gov/education/spr/download/  
-**Data Collected**: `school_incidents_24_25.csv`, `hunterdon_math_performance_24_25.csv`, `hunterdon_ela_performance_24_25.csv`, `enrollment_24_25.csv`, `hunterdon_teacher_exp_24_25.csv`, `hunterdon_teacher_edu_24_25.csv`, `hunterdon_disability_24_25.csv`, `hunterdon_language_24_25.csv`, `hunterdon_graduation_24_25.csv`, `hunterdon_grad_ready_24_25.csv`, `school_sat_24_25.csv`
+**Data Collected**: `school_incidents_24_25.csv`, `hunterdon_math_performance_24_25.csv`, `hunterdon_ela_performance_24_25.csv`, `enrollment_24_25.csv`, `hunterdon_teacher_exp_24_25.csv`, `hunterdon_teacher_edu_24_25.csv`, `hunterdon_staff_counts_24_25.csv`,`hunterdon_disability_24_25.csv`, `hunterdon_language_24_25.csv`, `hunterdon_graduation_24_25.csv`, `hunterdon_grad_ready_24_25.csv`, `school_sat_24_25.csv`
 - Select 2024-25 for school year
 - Click "School" in the "Performance Reports Database - Excel" row of the table to download the workbook
 - Delete rows above column names of selected spreadsheets
