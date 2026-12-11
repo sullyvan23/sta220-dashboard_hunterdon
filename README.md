@@ -38,6 +38,14 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 - Used substitutes and lookups that can be seen in `median_house_value.xlsx` to make into table that can be converted into .csv
 
 
+# What Is In Each Folder?
+
+- `data`: Dataset files used in analysis
+- `scripts`: All R scripts used to manipulate data as needed
+- `output`: Any output from scripts, nothing in that file is used
+- `app`: Script for RShiny app and dataset files needed for app in `app/data`
+  
+
 # How to Run:
 
 - Open RStudio
