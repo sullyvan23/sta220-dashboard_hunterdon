@@ -47,10 +47,10 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 # What Does Each Script Do?
 
 - `scripts/01_import.R`: Imports all data and does basic filtering such as only to Hunterdon schools or only the 2024-25 school year
-- scripts/02_cleaning.R: More complex cleaning such converting columns into numeric data, creating new columns and variables, and creating new datasets
-- scripts/03_map.R: Downloads geometry datasets for Hunterdon County towns for main plots on the dashboard
-- scripts/04_by_grade_data.R: Uses a function to convert metrics used into datasets that show the metric for every grade based on the schools a student from that town would attend. Also moves all data needed for the app script into the app folder.
-- app/app.R: Code behind the dashboard
+- `scripts/02_cleaning.R`: More complex cleaning such converting columns into numeric data, creating new columns and variables, and creating new datasets
+- `scripts/03_map.R`: Downloads geometry datasets for Hunterdon County towns for main plots on the dashboard
+- `scripts/04_by_grade_data.R`: Uses a function to convert metrics used into datasets that show the metric for every grade based on the schools a student from that town would attend. Also moves all data needed for the app script into the app folder.
+- `app/app.R`: Code behind the dashboard
 
 
 # Who Made It, And When Was It Last Updated?
