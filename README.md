@@ -40,6 +40,8 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 
 # How to Run:
 
+- Open RStudio
+- Open `sta220-dashboard_hunterdon.Rproj`
 - Run all files in the scripts folder in order (`scripts/01_import.R` to `scripts/04_by_grade_data.R`)
 - Run `app/app.R` in the app folder
 
