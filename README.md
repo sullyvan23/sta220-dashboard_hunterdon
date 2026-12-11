@@ -1,5 +1,7 @@
 # sta220-dashboard_hunterdon
-A dashboard for parents considering a move to Hunterdon County, looking at the towns with the best schools for their children.
+A dashboard for parents considering a move to Hunterdon County, looking at the towns with the best schools for their children.  
+
+**Published dashboard**: https://sullyvan23.shinyapps.io/STA220_Dashboard_Project/
 
 
 # Data Sources:
