@@ -38,6 +38,11 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 - Used substitutes and lookups that can be seen in `median_house_value.xlsx` to make into table that can be converted into .csv
 
 
+# Public Use Links
+https://www.nj.gov/education/spr/resources/doc/SPR_ReferenceGuide.pdf
+https://www.census.gov/about/policies/citation.html
+
+
 # What Is In Each Folder?
 
 - `data`: Dataset files used in analysis
@@ -66,4 +71,3 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 # Who Made It, And When Was It Last Updated?
 Shane Sullivan, The College of New Jersey Class of 2027  
 Last Updated: December 11th, 2026
-
