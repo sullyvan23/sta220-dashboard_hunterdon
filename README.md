@@ -64,6 +64,6 @@ https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$06000
 
 
 # Who Made It, And When Was It Last Updated?
-Shane Sullivan, The College of New Jersey Class of 2027.
-Last Updated: December 10th, 2026
+Shane Sullivan, The College of New Jersey Class of 2027  
+Last Updated: December 11th, 2026
 
