@@ -4,7 +4,7 @@ A dashboard for parents considering a move to Hunterdon County, looking at the t
 
 # Data Sources:
 
-** 2024-25 School Performance reports **
+**2024-25 School Performance Reports**  
 https://www.nj.gov/education/spr/download/
 Data Collected: Incidents, ELA and Math Testing Performance, Student-Teacher Ratio, Avg Teacher Experience, Teacher Advanced Degree %, Students w/ Disability, Speaking Non-English At Home,
                 HS Graduation Rate, HS Math and ELA Graduation Readiness, Total SAT.
