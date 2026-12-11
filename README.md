@@ -21,7 +21,7 @@ https://www.nj.gov/education/spr/download/
 https://www.co.hunterdon.nj.us/DocumentCenter/View/16718/2025-Hunterdon-County-Manual  
 **Data Collected**: `town_schools_by_grade.csv`, `hunterdon_school_feeding.csv`
 - Went to page 34 to see what schools students from each Hunterdon town go to
-- Manually created town_schools_by_grade.csv and hunterdon_school_feeding.csv based on that, and town names / codes from the town geography datasets
+- Manually created both datasets based on that, the town names and codes came from the town geography datasets
 
 **2024-25 School Per-Pupil Expenditures**  
 https://www.nj.gov/education/spr/newlanding.shtml?county=19&district=2220&school=060&schoolname=Holland%20Township%20Elementary%20School&schoolYear=202425&viewType=school&rptType_s=8&s_hyperlink=1,2,3,4,5,7,8,9,10,11&s_submenu=4:1%7C2%7C3%7C4%7C5,5:13%7C15,7:20%7C21%7C22%7C23,8:24,10:26%7C27&countyname=Hunterdon&districtname=Holland%20Township%20School%20District&address1=710%20Milford%20%20Warren%20Glen%20Road&city=Milford&state=NJ&zipcode=08848&s_hs_flag=N&d_hs_flag=N&s_website=www.hollandschool.org&s_principalname=Mrs.%20Susan%20Wardell&s_principalemail=sward%40hollandschool.org&s_schoolphone=908-995-2401&facebook=https%3A%2F%2Ffacebook.com%2Fhollandschool&twitter=  
@@ -35,7 +35,7 @@ https://www.nj.gov/education/spr/newlanding.shtml?county=19&district=2220&school
 https://data.census.gov/table/ACSDT5Y2024.B25077?q=B25077&g=050XX00US34019$0600000&moe=false&tp=true&tableFilters=ag-Grid-AutoColumn~(Margin+of+Errorundefined)  
 **Data Collected**: `median_house_value.xlsx`, `median_house_value.csv`
 - Click download
-- Used substitutes and lookups from "median_house_value.xlsx" to make into table that can be converted into .csv
+- Used substitutes and lookups that can be seen in `median_house_value.xlsx` to make into table that can be converted into .csv
 
 
 # How to Run:
