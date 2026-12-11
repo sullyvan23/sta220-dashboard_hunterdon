@@ -27,6 +27,8 @@ hunterdon_sat_24_25 <- read_csv("data/school_sat_24_25.csv") %>%
                            schoolyear == "2024-25",
                            test == "SAT")
 
+hunterdon_staff_counts_24_25 <- read_csv("data/hunterdon_staff_counts_24_25.csv")
+
 hunterdon_language_24_25 <- read_csv("data/hunterdon_language_24_25.csv")
 
 hunterdon_disability_24_25 <- read_csv("data/hunterdon_disability_24_25.csv") %>%
@@ -50,7 +52,6 @@ hunterdon_school_expenditures_24_25 <- read_csv("data/hunterdon_school_expenditu
 hunterdon_school_feeding <- read_csv("data/hunterdon_school_feeding.csv")
 town_schools_by_grade <- read_csv("data/town_schools_by_grade.csv")
 
-median_household_income <- read_csv("data/median_household_income.csv")
 median_house_value <- read_csv("data/median_house_value.csv")
 
 

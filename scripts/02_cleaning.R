@@ -20,6 +20,10 @@ hunterdon_disability_24_25 <- hunterdon_disability_24_25 %>%
     mutate(across(economically_disadvantaged_students:migrant_students, ~
                     as.numeric(gsub("%", "", .x))))
 
+hunterdon_staff_counts_24_25 <- hunterdon_staff_counts_24_25 %>%
+  mutate(school_totalstaff = as.numeric(gsub("There is no data available for this school year.", 
+                                             0, school_totalstaff)))
+
 ### using only all students, not by any subgroups, and making columns numeric
 hunterdon_ela_performance_24_25 <- hunterdon_ela_performance_24_25 %>%
               filter(studentgroup == "All Students") %>% 
@@ -92,7 +96,7 @@ hunterdon_teacher_edu_24_25 <- hunterdon_teacher_edu_24_25 %>%
            degree = bachelors + masters + doctoral,
            advanced_degree = masters + doctoral)
 
-### sat scores by high school, changing column names and getting average total SAT
+### SAT scores by high school, changing column names and getting average total SAT
 hunterdon_sat_24_25 <- hunterdon_sat_24_25 %>%
     select(countycode:averagescore_school) %>%
     pivot_wider(names_from = subject,
@@ -106,6 +110,22 @@ hunterdon_sat_24_25 <- hunterdon_sat_24_25 %>%
 
 ###########################################################################################
 ### creating new datasets
+
+### only any workers focused on student mental health
+hunterdon_mental_health_24_25 <- hunterdon_staff_counts_24_25 %>%
+    filter(staffcategory %in% c("School Counselors",
+                                "School Psychologists",
+                                "School Social Workers")) %>%
+    group_by(schoolname) %>%
+    summarise(mental_health_workers = sum(school_totalstaff))
+
+### making Hunterdon students per mental health workers
+hunterdon_mhw_24_25 <- hunterdon_mental_health_24_25 %>%
+  left_join(hunterdon_enrollment_24_25 %>%
+              select(schoolname, total),
+            join_by(schoolname)) %>%
+  mutate(mhw_per_100stud = 100 * (mental_health_workers / total),
+         schoolname = gsub(" District", "", schoolname))
 
 ### making Hunterdon students per teacher
 hunterdon_stud_per_teach_24_25 <- hunterdon_teacher_exp_24_25 %>%

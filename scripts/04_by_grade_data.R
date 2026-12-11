@@ -58,6 +58,8 @@ disability_by_grade <- by_grade_join(hunterdon_disability_24_25,
                                      students_with_disabilities)
 non_english_by_grade <- by_grade_join(hunterdon_non_english_24_25, 
                                       non_english)
+mh_workers_by_grade <- by_grade_join(hunterdon_mhw_24_25, 
+                                     mhw_per_100stud)
 
 ################################################################################################################
 ### checking NAs
@@ -73,6 +75,7 @@ sum(is.na(school_size_by_grade %>% select(kindergarten:twelfth)))
 sum(is.na(grade_size_by_grade %>% select(kindergarten:twelfth)))
 sum(is.na(disability_by_grade %>% select(kindergarten:twelfth)))
 sum(is.na(non_english_by_grade %>% select(kindergarten:twelfth)))
+sum(is.na(mh_workers_by_grade %>% select(kindergarten:twelfth)))
 
 ################################################################################################################
 
@@ -103,7 +106,7 @@ write.csv(school_size_by_grade, "app/data/school_size_by_grade.csv", row.names =
 write.csv(grade_size_by_grade, "app/data/grade_size_by_grade.csv", row.names = FALSE)
 write.csv(disability_by_grade, "app/data/disability_by_grade.csv", row.names = FALSE)
 write.csv(non_english_by_grade, "app/data/non_english_by_grade.csv", row.names = FALSE)
-write.csv(median_household_income, "app/data/median_household_income.csv", row.names = FALSE)
+write.csv(mh_workers_by_grade, "app/data/mh_workers_by_grade.csv", row.names = FALSE)
 write.csv(median_house_value, "app/data/median_house_value.csv", row.names = FALSE)
 
 saveRDS(high_school_town_geom, "app/data/high_school_town_geom.rds")

@@ -36,6 +36,7 @@ metrics_choices <- list("Median House Value" = median_house_value,
                 "Per Pupil Expenditures" = per_pup_cst_by_grade,
                 "Avg Teacher Experience" = teach_exp_by_grade,
                 "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                "Mental Health Support" = mh_workers_by_grade,
                 "School Size" = school_size_by_grade,
                 "Students w/ Disability" = disability_by_grade,
                 "Speaking Non-English At Home" = non_english_by_grade,
@@ -52,6 +53,7 @@ metric_2_choices <- list("Incidents" = incidents_by_grade,
                         "Per Pupil Expenditures" = per_pup_cst_by_grade,
                         "Avg Teacher Experience" = teach_exp_by_grade,
                         "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                        "Mental Health Support" = mh_workers_by_grade,
                         "School Size" = school_size_by_grade,
                         "Students w/ Disability" = disability_by_grade,
                         "Speaking Non-English At Home" = non_english_by_grade)
@@ -65,6 +67,7 @@ xy_metrics_choices <- list("Median House Value" = median_house_value,
                         "Per Pupil Expenditures" = per_pup_cst_by_grade,
                         "Avg Teacher Experience" = teach_exp_by_grade,
                         "Teacher Advanced Degree %" = teach_adv_degree_by_grade,
+                        "Mental Health Support" = mh_workers_by_grade,
                         "School Size" = school_size_by_grade,
                         "Students w/ Disability" = disability_by_grade,
                         "Speaking Non-English At Home" = non_english_by_grade)
@@ -78,6 +81,7 @@ xy_metric_labels <- list(
   "Per Pupil Expenditures" = "Per Pupil Expenditures (in $)",
   "Avg Teacher Experience" = "Average Teacher Experience (in Years)",
   "Teacher Advanced Degree %" = "% of Teachers w/ Masters or Better Degree",
+  "Mental Health Support" = "Counselors, Psychologists, and Social Workers Per 100 Students",
   "School Size" = "Average School Total Enrollment",
   "Students w/ Disability" = "% of Students w/ Disability",
   "Speaking Non-English At Home" = "% of Students Speaking Non-English Language at Home")
@@ -293,7 +297,7 @@ server <- function(input, output) {
     
     ### changing if red->green or green->red, also no scientific notation
     if(input$metric %in% c("Median House Value", "Incidents", "Student-Teacher Ratio",
-                           "School Size", "Grade Size")) {
+                           "School Size")) {
       plot <- plot + 
         scale_fill_gradient2(low = "green", mid = "white", high = "red",
                              midpoint = mean(metric_geom$Average, na.rm = TRUE),
@@ -357,6 +361,12 @@ server <- function(input, output) {
       plot <- plot +
         labs(title = "2024-25 Percent of Teachers with a Masters or Better Degree",
              subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Mental Health Support") {
+      plot <- plot +
+        labs(title = "2024-25 Mental Health Support Staff Per 100 Students",
+             subtitle = "Staff number counts counselors, psychologists, and social workers",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
     } else if(input$metric == "School Size") {
@@ -662,6 +672,12 @@ server <- function(input, output) {
       plot <- plot +
         labs(title = "2024-25 Percent of Teachers with a Masters or Better Degree",
              subtitle = "",
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
+      
+    } else if(input$metric == "Mental Health Support") {
+      plot <- plot +
+        labs(title = "2024-25 Mental Health Support Staff Per 100 Students",
+             subtitle = "Staff number counts counselors, psychologists, and social workers",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
     } else if(input$metric_2 == "School Size") {
