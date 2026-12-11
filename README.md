@@ -14,7 +14,7 @@ https://www.nj.gov/education/spr/download/
 - Click "School" in the "Performance Reports Database - Excel" row of the table to download the workbook
 - Delete rows above column names of selected spreadsheets
 - Make all column names lower case and replace any spaces with underscores
-- Any data starting with "hunterdon" was filtered to only Hunterdon County schools manually for any large spreadsheets to limit file sizes in GitHub
+- Any dataset starting with "hunterdon" was filtered to only Hunterdon County schools manually for any large spreadsheets to limit file sizes in GitHub
 - Convert to .csv
 
 **2025 Hunterdon County Manual**  
