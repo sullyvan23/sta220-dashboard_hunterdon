@@ -210,7 +210,8 @@ ui <- fluidPage(
          a lucky or unlucky year in certain metrics. <br>
          <b>Median House Value</b>: Can help give an idea of how expensive a town is to
          live in, but obviously each town will have houses above and below median price. 
-         Rent prices may also vary. <br>
+         Rent prices may also vary. Also plus/minus for median value varies from 20,000 
+         up to 85,000. <br>
          <b>Incidents</b>: Incidents can be a good proxy for safety, but reporting can be 
          subpar at schools, especially when they want to look better in this regard. <br>
          <b>Testing Performance</b>: Standardized testing is not always the best method for
@@ -223,6 +224,9 @@ ui <- fluidPage(
          teachers. <br>
          <b>Teacher Advanced Degree %</b>: While this can be a proxy for better qualified
          teachers, much more than degree goes into qualifications. <br>
+         <b>Mental Health Workers</b>: More counselors, psychologists, or social workers
+         does not guarantee better service for students, as does not take into account
+         qualifications or availability. <br>
          <b>Students w/ Disability</b>: Can imply the district has better systems in place for
          students with disabilities, but that is not guaranteed. <br>
          <b>Speaking Non-English At Home</b>: Similar with disability, can imply better community
@@ -675,7 +679,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Mental Health Support") {
+    } else if(input$metric_2 == "Mental Health Support") {
       plot <- plot +
         labs(title = "2024-25 Mental Health Support Staff Per 100 Students",
              subtitle = "Staff number counts counselors, psychologists, and social workers",
@@ -687,13 +691,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric_2 == "Grade Size") {
-      plot <- plot +
-        labs(title = "2024-25 Average Per Grade Enrollment Per Schools",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$metric_2 == "Students w/ Disability") {
+    }  else if(input$metric_2 == "Students w/ Disability") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students with a Disability",
              subtitle = "",
