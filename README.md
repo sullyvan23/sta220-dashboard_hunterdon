@@ -19,7 +19,7 @@ https://www.nj.gov/education/spr/download/
 
 **2025 Hunterdon County Manual**  
 https://www.co.hunterdon.nj.us/DocumentCenter/View/16718/2025-Hunterdon-County-Manual  
-**Data Collected**: `town_schools_by_grade.csv`, `hunterdon_school_feeding.csv`
+**Data Collected**: `town_schools_by_grade.csv`
 - Went to page 34 to see what schools students from each Hunterdon town go to
 - Manually created both datasets based on that, the town names and codes came from the town geography datasets
 
