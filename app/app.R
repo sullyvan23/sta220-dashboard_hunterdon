@@ -2,8 +2,20 @@
 # A base dashboard to edit for your final project. See "Using the Dashboard Template."
 # Based on "Hello Shiny!" https://shiny.posit.co/r/gallery/start-simple/faithful/
 
+if (!require("shiny")) {
+  install.packages("shiny")
+  require("shiny")
+}
+if (!require("ggrepel")) {
+  install.packages("ggrepel")
+  require("ggrepel")
+}
+if (!require("scales")) {
+  install.packages("scales")
+  require("scales")
+}
+
 library(shiny)
-library(shinyWidgets)
 library(tidyverse)
 library(sf)
 library(ggrepel)
@@ -74,7 +86,7 @@ xy_metrics_choices <- list("Median House Value" = median_house_value,
                         "Speaking Non-English At Home" = non_english_by_grade)
 
 xy_metric_labels <- list(
-  "Median House Value" = "2020 Median Housing Unit Value (in $)",
+  "Median House Value" = "2024 Median Housing Unit Value (in $)",
   "Incidents" = "Incidents Per 100 Students",
   "ELA Testing Performance" = "% Students Meeting Federal ELA Standards",
   "Math Testing Performance" = "% Students Meeting Federal Math Standards",
@@ -106,11 +118,14 @@ grades_choices <- c("K or Younger" = 0,
 
 ui <- fluidPage(
 
-  titlePanel("Hunterdon Towns School Metrics"),
-  p("For: Parents or prospective-parents of children ages K-12 thinking of moving to
-          Hunterdon County"),
-  p("The decision: Find the best towns in Hunterdon for your child to go to school in"),
+  titlePanel("Hunterdon County Public School Metrics by Town"),
+  p(HTML("<b>For</b>: Current and prospective parents thinking of moving to Hunterdon 
+          County, New Jersey")),
+  p(HTML("<b>The Decision</b>: Compare Hunterdon municipalities public school systems to 
+          find the best town for you to move to for your children's education.")),
   
+  
+  #####################################################################################
   
   
   h3("Metrics by Town"),
@@ -121,14 +136,16 @@ ui <- fluidPage(
   ### 75% of browser height
   plotOutput(outputId = "fig_0", height = "75vh"),
   p(HTML("<br>
-          This figure colors every town in Hunterdon County from red to green based on
-          the the average of the chosen metrics for the schools a child would attend living in that
+          This figure colors every town in Hunterdon County from red to white (county average) 
+          to green based on the average of the chosen metrics for the schools a child would attend living in that
           town. <br>
           <b>NOTE</b>: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
                 average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided use average of all four schools")),
   
+  
+  #####################################################################################
   
   
   h3("Town Metrics Scatter"),
@@ -158,12 +175,15 @@ ui <- fluidPage(
   
   ### 70% of browser height
   plotOutput(outputId = "fig_xy", height = "70vh"),
-  p(HTML("This figure allows you to see towns across two metrics at once, finding 
-          tradeoffs and the best of both worlds. Meanwhile, the slider allows you to
-          eliminate towns based on median house value, to only look at towns with
-          houses you believe will be in your price range. Note that median is just that,
-          and does not indicate there are aren't houses below that value is the town.")),
+  p(HTML("This figure allows you to see each Hunterdon County town across two metrics 
+          at once, finding tradeoffs and the best of both worlds. Dashed lines represent county
+          average. Meanwhile, the slider allows you to eliminate towns based on median house 
+          value, to only look at towns with houses you believe will be in your price range. 
+          Note median house value is just one number, and does not take into account 
+          variability in prices.")),
 
+  
+  #####################################################################################
   
   
   h3("Metrics by Town, # of Kids, and Grade"),
@@ -190,23 +210,27 @@ ui <- fluidPage(
   ### 70% of browser height
   plotOutput(outputId = "fig_1", height = "70vh"),
   p(HTML("<br>
-          This figure colors every town in Hunterdon County from red to green based on
-          the chosen metric. Average is taken by grade, based on what schools they will go to in 
-          each future grade in that town.<br>
-          For example, if you input 1 kid, who is going into 8th grade, the metric average
-          will be taken as weighing the middle school 1/5 and the high school 4/5, as the child
-          will spend 1 year in middle school (8th grade), and 4 years in high school (9th-12th).<br>
+          This figure colors every town in Hunterdon County from red to white (county average) 
+          to green based on the chosen metric. Average is weighted by how many total years all 
+          children will spend at each school.<br>
+          For example, if you input 2 kids, one going into 8th grade and the other going 
+          into 12th, the metric average will be taken as weighing the middle school 1/6 and 
+          the high school 5/6, as the children will spend in total, 1 year in middle school 
+          (8th grade for the younger child), and 5 years in high school 
+          (younger child 9th-12th, older child just 12th).<br>
           <b>NOTE</b>: Readington has two different elementary schools for grades K-3rd. Numbers provided are
                 an average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
                 provided are an average of all four schools")),
   
   
+  #####################################################################################
+  
 
   h3("What this dashboard cannot tell you"),
   p(HTML("These metrics can all be excellent proxies for information about schools,
          but they are not perfect. <br>
-         All data is based on only the 2024-25 school year, school districts can have
+         All data is based on only the 2024-25 school year, schools can have
          a lucky or unlucky year in certain metrics. <br>
          <b>Median House Value</b>: Can help give an idea of how expensive a town is to
          live in, but obviously each town will have houses above and below median price. 
@@ -217,21 +241,21 @@ ui <- fluidPage(
          <b>Testing Performance</b>: Standardized testing is not always the best method for
          determining how well students are learning. <br>
          <b>Per Pupil Expenditures</b>: Expenditures can be lower for larger schools as they
-         can tend to be more efficient with less students. Also districts may have to
+         can tend to be more efficient with less students. Also schools may have to
          spend money in areas other than just education. <br>
          <b>Avg Teacher Experience</b>: Can be a good proxy for how well teachers enjoy the 
-         school, but could also be weighed down with a growing district adding new
+         school, but could also be weighed down with a growing town adding new
          teachers. <br>
          <b>Teacher Advanced Degree %</b>: While this can be a proxy for better qualified
          teachers, much more than degree goes into qualifications. <br>
          <b>Mental Health Workers</b>: More counselors, psychologists, or social workers
          does not guarantee better service for students, as does not take into account
          qualifications or availability. <br>
-         <b>Students w/ Disability</b>: Can imply the district has better systems in place for
+         <b>Students w/ Disability</b>: Can imply the school has better systems in place for
          students with disabilities, but that is not guaranteed. <br>
          <b>Speaking Non-English At Home</b>: Similar with disability, can imply better community
          and systems in place for those students, but is not guaranteed. <br>
-         <b>SAT</b>: Not all students take the SAT, numbers can be inflated in districts where
+         <b>SAT</b>: Not all students take the SAT, numbers can be inflated in towns where
          not all students are encouraged to do so, and only better students take it. 
          <br>"))
   
@@ -261,8 +285,7 @@ server <- function(input, output) {
                 join_by(GEOID))
     
   } else if(input$metric %in% c("(HS) Graduation Rate", "(HS) Math Graduation Readiness",
-                                "(HS) ELA Graduation Readiness", "(HS) Math SAT",
-                                "(HS) Reading & Writing SAT", "(HS) Total SAT")) {
+                                "(HS) ELA Graduation Readiness", "(HS) Total SAT")) {
     
     ### getting wanted data from HS dataset
     metric_geom <- high_school_town_geom %>% 
@@ -297,7 +320,7 @@ server <- function(input, output) {
       geom_text_repel(aes(geometry = geometry, label = NAME),
                       seed = 111, stat = "sf_coordinates",
                       size = 4, fontface = "bold",
-                      box.padding = 0.025)
+                      force = 0.5)
     
     
     ### changing if red->green or green->red, also no scientific notation
@@ -334,7 +357,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
-                              Clinton Twp). Average taken removing NAs.")
+                              Clinton Twp). Average taken on available data.")
       
     } else if(input$metric == "Math Testing Performance") {
       plot <- plot +
@@ -342,7 +365,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
-                              Clinton Twp). Average taken removing NAs.")
+                              Clinton Twp). Average taken on available data.")
       
     } else if(input$metric == "Student-Teacher Ratio") {
       plot <- plot +
@@ -380,12 +403,6 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Grade Size") {
-      plot <- plot +
-        labs(title = "2024-25 Average Per Grade Enrollment Per School",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
     } else if(input$metric == "Students w/ Disability") {
       plot <- plot +
         labs(title = "2024-25 Percent of Students with a Disability",
@@ -398,17 +415,11 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "Household Income") {
-      plot <- plot +
-        labs(title = "2020 Median Household Income (in 2024 Inflation-Adjusted $)",
-             subtitle = "",
-             caption = "SOURCE: United States Census Bureau")
-      
     } else if(input$metric == "Median House Value") {
       plot <- plot +
-        labs(title = "2020 Median House Value (in $)",
+        labs(title = "2024 Median Housing Unit Value (in $)",
              subtitle = "",
-             caption = "SOURCE: United States Census Bureau")
+             caption = "SOURCE: United States Census Bureau (2020–2024 ACS 5-Year Estimates)")
       
     } else if(input$metric == "(HS) Graduation Rate") {
       plot <- plot +
@@ -428,18 +439,6 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
-    } else if(input$metric == "(HS) Math SAT") {
-      plot <- plot +
-        labs(title = "2024-25 Average Student Score on Math Section of the SAT",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
-    } else if(input$metric == "(HS) Reading & Writing SAT") {
-      plot <- plot +
-        labs(title = "2024-25 Average Student Score on Reading & Writing Section of the SAT",
-             subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
-      
     } else if(input$metric == "(HS) Total SAT") {
       plot <- plot +
         labs(title = "2024-25 Average Student Score on the SAT",
@@ -454,6 +453,7 @@ server <- function(input, output) {
   })
   
   
+  #####################################################################################
   
   
   output$fig_xy <- renderPlot({
@@ -501,10 +501,21 @@ server <- function(input, output) {
                (median_house_value <= input$house_value_range[2]))
     
     
-    ### base plot
+    ###  plot with benchmarks and graying out towns not in range
     plot <- ggplot(metric_geom, aes(x = Average_x, y = Average_y,
                                     color = in_range)) +
-      geom_point() + 
+      geom_hline(yintercept = mean(metric_geom$Average_y, na.rm = TRUE),
+                 linetype = "dashed",
+                 color = "grey60",
+                 linewidth = 0.6) +
+      geom_vline(xintercept = mean(metric_geom$Average_x, na.rm = TRUE),
+                 linetype = "dashed",
+                 color = "grey60",
+                 linewidth = 0.6) +
+      geom_point(data = filter(metric_geom, in_range == FALSE), 
+                 color = "grey90") +
+      geom_point(data = filter(metric_geom, in_range == TRUE), 
+                 color = "black") + 
       geom_text_repel(aes(label = NAME,
                           color = in_range),
                       seed = 222,
@@ -513,16 +524,18 @@ server <- function(input, output) {
       labs(title = paste0(input$x_axis, " vs. ", input$y_axis),
            x = xy_metric_labels[[input$x_axis]],
            y = xy_metric_labels[[input$y_axis]],
-           caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)") +
+           caption = "SOURCES: NJ DOE (2024-25 School Performance Reports)\n
+                               United States Census Bureau (2020–2024 ACS 5-Year Estimates)") +
       theme_minimal() +
       theme(plot.title = element_text(size = 20),
             axis.title = element_text(size = 14),
             plot.subtitle = element_text(size = 14),
-            plot.caption = element_text(size = 12)) +
+            plot.caption = element_text(size = 12,
+                                        lineheight = 0.5)) + ### single spacing
       scale_x_continuous(labels = scales::label_comma()) +
       scale_y_continuous(labels = scales::label_comma()) +
       scale_color_manual(values = c("TRUE" = "black", "FALSE" = "grey90"),
-                         guide = "none")
+                         guide = "none")  ### only for label colors
     
     
     plot
@@ -530,6 +543,7 @@ server <- function(input, output) {
   })
 
 
+  #####################################################################################
   
   
   ### creates n kids inputs, depending on previous # of kids input
@@ -608,7 +622,7 @@ server <- function(input, output) {
             geom_text_repel(aes(geometry = geometry, label = NAME),
                             seed = 111, stat = "sf_coordinates",
                             size = 4, fontface = "bold",
-                            box.padding = 0.025)
+                            force = 0.5)
     
     
     ### changing if red->green or green->red, also no scientific notation
@@ -645,7 +659,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
-                              Clinton Twp). Average taken removing NAs.")
+                              Clinton Twp). Average taken on available data.")
       
     } else if(input$metric_2 == "Math Testing Performance") {
       plot <- plot +
@@ -653,7 +667,7 @@ server <- function(input, output) {
              subtitle = "",
              caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)
                         NOTE: No data available for Patrick McGaheran School (K-2nd for 
-                              Clinton Twp). Average taken removing NAs.")
+                              Clinton Twp). Average taken on available data.")
       
     } else if(input$metric_2 == "Student-Teacher Ratio") {
       plot <- plot +

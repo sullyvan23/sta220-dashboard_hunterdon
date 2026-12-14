@@ -1,7 +1,9 @@
+if(!require("tidyverse")) {
+  install.packages("tidyverse")
+}
+
 library(tidyverse)
 
-
-person_crash_reports_hunterdon_25 <- read_csv("data/person_crash_reports_hunterdon_25.csv")
 
 ### main used datasets with basic filtering
 hunterdon_ela_performance_24_25 <- read_csv("data/hunterdon_ela_performance_24_25.csv") %>%
@@ -47,11 +49,10 @@ hunterdon_enrollment_24_25 <- read_csv("data/enrollment_24_25.csv") %>%
 hunterdon_school_expenditures_24_25 <- read_csv("data/hunterdon_school_expenditures_24_25.csv") %>%
                                       filter(!is.na(county_id))
 
+median_house_value <- read_csv("data/median_house_value.csv")
+
 ### created datasets based on where kids go to school in each town
 ### https://www.co.hunterdon.nj.us/DocumentCenter/View/16718/2025-Hunterdon-County-Manual
-hunterdon_school_feeding <- read_csv("data/hunterdon_school_feeding.csv")
 town_schools_by_grade <- read_csv("data/town_schools_by_grade.csv")
-
-median_house_value <- read_csv("data/median_house_value.csv")
 
 

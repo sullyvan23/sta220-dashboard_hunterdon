@@ -5,7 +5,6 @@ town_schools_by_grade <- town_schools_by_grade %>%
     mutate(across(kindergarten:twelfth, ~ gsub(intToUtf8(160), " ", .x)))
 
 town_schools_by_grade$GEOID <- as.character(town_schools_by_grade$GEOID)
-median_household_income$GEOID <- as.character(median_household_income$GEOID)
 median_house_value$GEOID <- as.character(median_house_value$GEOID)
 
 ### issue with \n instead of space
@@ -20,6 +19,7 @@ hunterdon_disability_24_25 <- hunterdon_disability_24_25 %>%
     mutate(across(economically_disadvantaged_students:migrant_students, ~
                     as.numeric(gsub("%", "", .x))))
 
+### making staff numeric
 hunterdon_staff_counts_24_25 <- hunterdon_staff_counts_24_25 %>%
   mutate(school_totalstaff = as.numeric(gsub("There is no data available for this school year.", 
                                              0, school_totalstaff)))
@@ -154,7 +154,7 @@ hunterdon_hs_numbers_24_25 <- hunterdon_graduation_24_25 %>%
                                                  mathgraduationreadypct_school), 
                                         join_by(schoolname)) %>%
                               left_join(hunterdon_sat_24_25 %>% 
-                                          select(schoolname, math_SAT, read_write_SAT, total_SAT), 
+                                          select(schoolname, total_SAT), 
                                         join_by(schoolname)) %>%
                               filter(districtname != "Hunterdon County Vocational School District") %>%
                               mutate(schoolname = gsub(" District", "", schoolname))
