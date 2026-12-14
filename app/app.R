@@ -31,13 +31,16 @@ per_pup_cst_by_grade <- read_csv("data/per_pup_cst_by_grade.csv")
 teach_exp_by_grade <- read_csv("data/teach_exp_by_grade.csv")
 teach_adv_degree_by_grade <- read_csv("data/teach_adv_degree_by_grade.csv")
 school_size_by_grade <- read_csv("data/school_size_by_grade.csv")
-grade_size_by_grade <- read_csv("data/grade_size_by_grade.csv")
 disability_by_grade <- read_csv("data/disability_by_grade.csv")
 non_english_by_grade <- read_csv("data/non_english_by_grade.csv")
 mh_workers_by_grade <- read_csv("data/mh_workers_by_grade.csv")
 median_house_value <- read_csv("data/median_house_value.csv")
 hunterdon_towns_geom <- readRDS("data/hunterdon_towns_geom.rds")
 high_school_town_geom <- readRDS("data/high_school_town_geom.rds")
+
+### just in case not character as should be
+hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
+median_house_value$GEOID <- as.character(median_house_value$GEOID)
 
 
 ### lists for dropdowns
@@ -437,7 +440,7 @@ server <- function(input, output) {
       plot <- plot +
         labs(title = "2024-25 Percent of Students Ready to Graduate Based on Math Performance",
              subtitle = "",
-             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports).")
+             caption = "SOURCE: NJ DOE (2024-25 School Performance Reports)")
       
     } else if(input$metric == "(HS) ELA Graduation Readiness") {
       plot <- plot +
@@ -469,10 +472,8 @@ server <- function(input, output) {
     y_data <- xy_metrics_choices[[input$y_axis]]
     
     ### just to make sure key matches
-    median_house_value$GEOID <- as.character(median_house_value$GEOID)
     x_data$GEOID <- as.character(x_data$GEOID)
     y_data$GEOID <- as.character(y_data$GEOID)
-    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
     
     
     ### getting averages
@@ -580,7 +581,6 @@ server <- function(input, output) {
     
     ### just to make sure key matches
     selected_data$GEOID <- as.character(selected_data$GEOID)
-    hunterdon_towns_geom$GEOID <- as.character(hunterdon_towns_geom$GEOID)
     
     ### start off with 0 kids going to go through each grade
     ### organized like this just to keep track of numbers (K, 1-5, 6-8, 9-12)
