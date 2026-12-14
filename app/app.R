@@ -137,8 +137,14 @@ ui <- fluidPage(
   plotOutput(outputId = "fig_0", height = "75vh"),
   p(HTML("<br>
           This figure colors every town in Hunterdon County from red to white (county average) 
-          to green based on the average of the chosen metrics for the schools a child would attend living in that
-          town. <br>
+          to green based on the average of the chosen metric for the schools a child 
+          would attend living in that town. <br>
+          Average is weighted by years attended for a child
+          going into kindergarten. For example, in East Amwell students attend East 
+          Amwell Township School K-8th (9 years), then Hunterdon Central Regional High 
+          School 9th-12th (4 years). So the average for any metric will be 9/13 East Amwell 
+          Townships metric and 4/13 Hunterdon Central Regionals metric. If you have older children, I'd recommend
+          using the <i>Metrics by Town, # of Kids, and Grade</i> figure at the bottom of this page. <br>
           <b>NOTE</b>: Readington has two different elementary schools for grades K-3rd. Numbers provided use 
                 average of both schools.<br>
                 Flemington/Raritan has four different elementary schools for grades K-4th. Numbers 
